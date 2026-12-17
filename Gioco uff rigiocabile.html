@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Operazione Panettone Scomparso</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #1a1b26;
+    font-family: 'Press Start 2P', monospace, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .console-shell {
+    width: 100%;
+    max-width: 480px;
+    height: 100dvh;
+    max-height: 860px;
+    background: linear-gradient(145deg, #d7d2cc 0%, #bfb8b0 100%);
+    border-radius: clamp(0px, 2vw, 24px);
+    padding: clamp(8px, 1.8vh, 16px) clamp(10px, 3vw, 18px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.6);
+    border: 3px solid #8a837c;
+  }
+
+  .screen-bezel {
+    background: #3b3d4a;
+    border-radius: 12px 12px 28px 12px;
+    padding: clamp(6px, 1.2vh, 12px);
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.7);
+  }
+
+  .bezel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #9aa0b8;
+    font-size: clamp(8px, 2.2vw, 10px);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .battery-led {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ff3b30;
+    box-shadow: 0 0 6px #ff3b30;
+    margin-right: 4px;
+  }
+
+  .lcd-screen {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: #9bbc0f;
+    border: 3px solid #1e2218;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hud-bar {
+    background: #1e272e;
+    color: #f5f6fa;
+    padding: 6px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: clamp(9px, 2.6vw, 11px);
+    border-bottom: 2px solid #0f1519;
+    z-index: 5;
+    flex-shrink: 0;
+  }
+
+  .hud-room {
+    color: #ffd32a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 45%;
+  }
+
+  .hud-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .hud-btn {
+    background: #3c40c6;
+    color: #fff;
+    border: 1px solid #808e9b;
+    padding: 5px 7px;
+    font-family: inherit;
+    font-size: clamp(8px, 2.3vw, 10px);
+    cursor: pointer;
+    border-radius: 2px;
+    touch-action: manipulation;
+  }
+
+  .hud-btn:active {
+    transform: translateY(1px);
+  }
+
+  .canvas-wrapper {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    background: #2f3640;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+    touch-action: manipulation;
+  }
+
+  .dialog-box {
+    position: absolute;
+    bottom: 4px;
+    left: 4px;
+    right: 4px;
+    background: #f8f9fa;
+    color: #1e272e;
+    border: 3px solid #1e272e;
+    outline: 2px solid #f8f9fa;
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: clamp(11px, 3.2vw, 14px);
+    line-height: 1.6;
+    z-index: 15;
+    max-height: 66%;
+    overflow-y: auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .dialog-box.hidden {
+    display: none !important;
+    pointer-events: none !important;
+  }
+
+  .dialog-speaker {
+    color: #c23616;
+    font-weight: bold;
+    margin-bottom: 5px;
+    font-size: clamp(11px, 3.2vw, 14px);
+  }
+
+  .dialog-choices {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .choice-btn {
+    background: #e1e8f0;
+    color: #1e272e;
+    border: 2px solid #2f3640;
+    padding: 10px 10px;
+    font-family: inherit;
+    font-size: clamp(10px, 3vw, 13px);
+    text-align: left;
+    cursor: pointer;
+    border-radius: 3px;
+    line-height: 1.45;
+    touch-action: manipulation;
+  }
+
+  .choice-btn:hover, .choice-btn:active {
+    background: #ffd32a;
+    border-color: #c23616;
+  }
+
+  .dialog-next-hint {
+    text-align: right;
+    color: #c23616;
+    font-size: clamp(9px, 2.5vw, 11px);
+    margin-top: 5px;
+    animation: blink 1s infinite;
+  }
+
+  .dialog-next-hint.hidden {
+    display: none !important;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .pin-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-top: 10px;
+    max-width: 260px;
+  }
+
+  .pin-display {
+    grid-column: span 3;
+    background: #1e272e;
+    color: #0be881;
+    padding: 8px;
+    text-align: center;
+    letter-spacing: 5px;
+    font-size: clamp(14px, 4vw, 18px);
+    border-radius: 2px;
+  }
+
+  .pin-key {
+    background: #dcdde1;
+    border: 2px solid #2f3640;
+    padding: 10px 0;
+    font-family: inherit;
+    font-size: clamp(12px, 3.4vw, 15px);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .pin-key:active {
+    background: #ffd32a;
+  }
+
+  .overlay-screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(24, 28, 38, 0.96);
+    color: #f5f6fa;
+    z-index: 25;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+  }
+
+  .overlay-screen.hidden {
+    display: none !important;
+    pointer-events: none !important;
+  }
+
+  .title-badge {
+    background: #c23616;
+    color: #ffd32a;
+    padding: 5px 9px;
+    font-size: clamp(9px, 2.6vw, 11px);
+    display: inline-block;
+    border: 1px solid #ffd32a;
+    margin-bottom: 8px;
+  }
+
+  .game-title {
+    color: #ffd32a;
+    font-size: clamp(15px, 4.4vw, 20px);
+    line-height: 1.4;
+    text-shadow: 2px 2px 0 #c23616;
+    margin-bottom: 10px;
+  }
+
+  .intro-text {
+    font-size: clamp(10px, 3vw, 13px);
+    line-height: 1.6;
+    color: #dcdde1;
+    margin-bottom: 12px;
+  }
+
+  .primary-btn {
+    background: #0be881;
+    color: #1e272e;
+    border: 3px solid #ffffff;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: clamp(11px, 3.4vw, 14px);
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+    box-shadow: 0 4px 0 #05c46b;
+    width: 100%;
+    touch-action: manipulation;
+  }
+
+  .primary-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #05c46b;
+  }
+
+  .inv-item {
+    background: #2f3640;
+    border-left: 3px solid #ffd32a;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    font-size: clamp(10px, 3vw, 12px);
+    line-height: 1.5;
+  }
+
+  .controls-area {
+    flex-shrink: 0;
+    padding-top: clamp(8px, 1.6vh, 14px);
+    padding-bottom: clamp(2px, 0.8vh, 6px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 6px;
+    padding-right: 6px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .dpad {
+    position: relative;
+    width: clamp(102px, 25vw, 122px);
+    height: clamp(102px, 25vw, 122px);
+  }
+
+  .dpad-btn {
+    position: absolute;
+    background: #2d3436;
+    border: 2px solid #1e272e;
+    color: #dfe6e9;
+    font-size: 13px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #111;
+    touch-action: manipulation;
+    z-index: 2;
+  }
+
+  .dpad-btn:active, .dpad-btn.pressed {
+    background: #636e72;
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #111;
+  }
+
+  .dpad-up { top: 0; left: 33.3%; width: 33.3%; height: 35%; border-radius: 6px 6px 0 0; }
+  .dpad-down { bottom: 0; left: 33.3%; width: 33.3%; height: 35%; border-radius: 0 0 6px 6px; }
+  .dpad-left { top: 33.3%; left: 0; width: 35%; height: 33.3%; border-radius: 6px 0 0 6px; }
+  .dpad-right { top: 33.3%; right: 0; width: 35%; height: 33.3%; border-radius: 0 6px 6px 0; }
+  .dpad-center {
+    position: absolute;
+    top: 33.3%; left: 33.3%;
+    width: 33.3%; height: 33.3%;
+    background: #2d3436;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .ab-buttons {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    transform: rotate(-16deg);
+    margin-right: 6px;
+  }
+
+  .action-btn-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .round-btn {
+    width: clamp(46px, 12vw, 56px);
+    height: clamp(46px, 12vw, 56px);
+    border-radius: 50%;
+    background: #9b1b30;
+    border: 3px solid #5e0d1b;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    box-shadow: 0 4px 0 #4a0813;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .round-btn:active, .round-btn.pressed {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #4a0813;
+    background: #c23616;
+  }
+
+  .btn-label {
+    font-size: clamp(9px, 2.4vw, 11px);
+    color: #4a4540;
+    font-weight: bold;
+  }
+
+  .brand-mark {
+    text-align: center;
+    font-size: clamp(8px, 2vw, 9px);
+    color: #6b645e;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  .char-choice-wrap {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .char-choice {
+    flex: 1;
+    background: #2f3640;
+    border: 3px solid #ffd32a;
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.1s;
+  }
+
+  .char-choice:active {
+    transform: scale(0.96);
+  }
+
+  .char-choice.selected {
+    background: #0be881;
+    border-color: #ffffff;
+  }
+
+  .char-choice.selected .char-name {
+    color: #1e272e;
+  }
+
+  .char-choice.selected .char-desc {
+    color: #1e272e;
+  }
+
+  .char-avatar {
+    font-size: clamp(28px, 8vw, 40px);
+    margin-bottom: 6px;
+  }
+
+  .char-name {
+    color: #ffd32a;
+    font-size: clamp(11px, 3vw, 13px);
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+
+  .char-desc {
+    color: #dcdde1;
+    font-size: clamp(9px, 2.4vw, 10px);
+    line-height: 1.4;
+  }
+
+  @media (max-width: 480px) {
+    .dialog-box,
+    .dialog-speaker,
+    .choice-btn {
+      font-size: 12px;
+    }
+    .intro-text,
+    .inv-item {
+      font-size: 11px;
+    }
+    .game-title {
+      font-size: 16px;
+    }
+    .hud-bar {
+      font-size: 10px;
+    }
+    .hud-btn {
+      font-size: 9px;
+    }
+    .pin-key {
+      font-size: 13px;
+    }
+    .pin-display {
+      font-size: 16px;
+    }
+    .primary-btn {
+      font-size: 12px;
+    }
+    .btn-label {
+      font-size: 10px;
+    }
+    .bezel-header {
+      font-size: 9px;
+    }
+    .dialog-next-hint {
+      font-size: 10px;
+    }
+    .title-badge {
+      font-size: 10px;
+    }
+    .char-name {
+      font-size: 12px;
+    }
+    .char-desc {
+      font-size: 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="console-shell">
+  <div class="screen-bezel">
+    <div class="bezel-header">
+      <span><span class="battery-led"></span>COOPERATIVA ET</span>
+      <span>EDIZIONE NATALE</span>
+    </div>
+
+    <div class="lcd-screen">
+      <div class="hud-bar">
+        <div class="hud-room" id="hudRoom">1. OPEN SPACE</div>
+        <div id="hudTimer">00:00</div>
+        <div class="hud-controls">
+          <button class="hud-btn" id="btnInv" type="button">INDIZI</button>
+          <button class="hud-btn" id="btnHelp" type="button">?</button>
+          <button class="hud-btn" id="btnAudio" type="button">🔊</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="gameCanvas" width="320" height="256"></canvas>
+
+        <div class="dialog-box hidden" id="dialogBox">
+          <div class="dialog-speaker" id="dialogSpeaker"></div>
+          <div id="dialogText"></div>
+          <div class="dialog-choices" id="dialogChoices"></div>
+          <div class="dialog-next-hint hidden" id="dialogNextHint">▼ Premi A o tocca</div>
+        </div>
+
+        <div class="overlay-screen" id="startScreen">
+          <div>
+            <div class="title-badge">🎄 GIALLO IN COOPERATIVA</div>
+            <div class="game-title">OPERAZIONE PANETTONE SCOMPARSO</div>
+            <p class="intro-text">
+              Mancano 30 minuti al brindisi di Natale alla <strong>Cooperativa Sociale E.T.</strong>, ma il <strong>Panettone Artigianale Gigante</strong> è sparito dalla cucina!<br><br>
+              Scegli chi vuoi essere e risolvi il caso prima di tutti!
+            </p>
+            <div class="char-choice-wrap">
+              <div class="char-choice" id="charM" data-char="M">
+                <div class="char-avatar">👨</div>
+                <div class="char-name">Marco</div>
+                <div class="char-desc">Nuovo arrivato, curioso e determinato</div>
+              </div>
+              <div class="char-choice" id="charF" data-char="F">
+                <div class="char-avatar">👩</div>
+                <div class="char-name">Martina</div>
+                <div class="char-desc">Nuova arrivata, attenta ai dettagli</div>
+              </div>
+            </div>
+          </div>
+          <button class="primary-btn" id="btnStart" type="button">▶ INIZIA INDAGINE</button>
+        </div>
+
+        <div class="overlay-screen hidden" id="invScreen">
+          <div>
+            <div class="game-title" style="font-size:12px;">📋 TACCUINO INDIZI</div>
+            <div id="invList"></div>
+          </div>
+          <button class="primary-btn" id="btnCloseInv" type="button">CHIUDI (B)</button>
+        </div>
+
+        <div class="overlay-screen hidden" id="helpScreen">
+          <div>
+            <div class="game-title" style="font-size:12px;">❓ COME SI GIOCA</div>
+            <p class="intro-text">
+              • <strong>Muoviti:</strong> Usa la croce direzionale, le frecce o tocca un punto della stanza.<br>
+              • <strong>Interagisci:</strong> Avvicinati a un collega o a un oggetto luminoso: quando appare il <strong>!</strong> premi <strong>A</strong> (o Spazio).<br>
+              • <strong>Incrocia gli indizi:</strong> Alcuni enigmi richiedono di combinare due informazioni (es. un calcolo, una sequenza). Controlla il taccuino con INDIZI!<br>
+              • <strong>Sblocca le sale:</strong> Risolvi l'enigma di ogni stanza per aprire la porta successiva fino alla Sala Riunioni!
+            </p>
+          </div>
+          <button class="primary-btn" id="btnCloseHelp" type="button">TORNA AL GIOCO</button>
+        </div>
+
+        <div class="overlay-screen hidden" id="winScreen">
+          <div>
+            <div class="title-badge">🏆 CASO RISOLTO!</div>
+            <div class="game-title" style="font-size:13px;">IL PANETTONE È SALVO!</div>
+            <p class="intro-text" id="winSummary"></p>
+          </div>
+          <button class="primary-btn" id="btnRestart" type="button">↻ GIOCA DI NUOVO</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-area">
+    <div class="dpad">
+      <button class="dpad-btn dpad-up" id="btnUp" type="button" aria-label="Su">▲</button>
+      <button class="dpad-btn dpad-down" id="btnDown" type="button" aria-label="Giù">▼</button>
+      <button class="dpad-btn dpad-left" id="btnLeft" type="button" aria-label="Sinistra">◀</button>
+      <button class="dpad-btn dpad-right" id="btnRight" type="button" aria-label="Destra">▶</button>
+      <div class="dpad-center"></div>
+    </div>
+
+    <div class="ab-buttons">
+      <div class="action-btn-wrap">
+        <button class="round-btn" id="btnB" type="button">B</button>
+        <span class="btn-label">INDIETRO</span>
+      </div>
+      <div class="action-btn-wrap">
+        <button class="round-btn" id="btnA" type="button">A</button>
+        <span class="btn-label">AZIONE</span>
+      </div>
+    </div>
+  </div>
+  <div class="brand-mark">OFFICE GAMES • MARTY EDITION</div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const COLS = 10;
+  const ROWS = 8;
+  const TILE = 32;
+
+  let audioCtx = null;
+  let audioEnabled = true;
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(freq, type = 'square', duration = 0.08, vol = 0.06, delay = 0) {
+    if (!audioEnabled) return;
+    try {
+      initAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + duration);
+    } catch (e) {}
+  }
+
+  const sfx = {
+    step: () => playTone(140, 'triangle', 0.03, 0.03),
+    blip: () => playTone(660, 'square', 0.05, 0.05),
+    near: () => { playTone(880, 'sine', 0.05, 0.04); playTone(1174, 'sine', 0.06, 0.04, 0.05); },
+    item: () => { playTone(523, 'square', 0.08, 0.06); playTone(659, 'square', 0.08, 0.06, 0.08); playTone(784, 'square', 0.14, 0.06, 0.16); },
+    unlock: () => { playTone(440, 'square', 0.07, 0.06); playTone(554, 'square', 0.07, 0.06, 0.07); playTone(659, 'square', 0.07, 0.06, 0.14); playTone(880, 'square', 0.18, 0.07, 0.21); },
+    error: () => { playTone(180, 'sawtooth', 0.15, 0.06); playTone(140, 'sawtooth', 0.2, 0.06, 0.12); },
+    win: () => {
+      [523, 659, 784, 1046, 784, 1046].forEach((n, i) => playTone(n, 'square', 0.12, 0.07, i * 0.11));
+    }
+  };
+
+  // ============ RANDOMIZZAZIONE PARTITA ============
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  const SUSPECTS = {
+    andrea: {
+      name: 'Andrea',
+      role: 'Presidente',
+      color: '#6c5ce7',
+      hair: '#b2bec3',
+      motive: 'Ha messo il Panettone al sicuro sotto una campana termica perché il termosifone della cucina lo stava sciogliendo!',
+      alibi: null
+    },
+    laura: {
+      name: 'Laura',
+      role: 'Progettazione',
+      color: '#e84393',
+      hair: '#2d3436',
+      motive: 'Ha nascosto il Panettone nel ripostiglio per portarlo a casa alla sua famiglia: le tavole erano chiuse da ore!',
+      alibi: 'Le tavole sono ancora aperte e il post-it è al suo posto. Laura era impegnata a lavorare: non c\'entra!'
+    },
+    desy: {
+      name: 'Dott.ssa Desy',
+      role: 'Amministrazione',
+      color: '#0984e3',
+      hair: '#636e72',
+      motive: 'Ha nascosto il Panettone in Sala Riunioni per rivenderlo a un collezionista: lo scontrino era falso!',
+      alibi: 'Le note spese sono aperte e lo scontrino è verificato. Desy stava controllando i conti: non c\'entra!'
+    },
+    cristina: {
+      name: 'Cristina',
+      role: 'Pulizie',
+      color: '#00b894',
+      hair: '#dfe6e9',
+      motive: 'Ha spostato il Panettone in Sala Caffè per pulire il tavolo e poi si è dimenticata di rimetterlo: il secchio era pieno!',
+      alibi: 'Il carrello è pieno di detergenti, secchio pieno di detersivo e panni stropicciati. Cristina stava pulendo: non c\'entra!'
+    }
+  };
+
+  const CULPRIT_IDS = Object.keys(SUSPECTS);
+  const culpritId = pick(CULPRIT_IDS);
+  const culprit = SUSPECTS[culpritId];
+
+  // Anno di fondazione fisso, numero uffici randomizzato
+  const foundationYear = 1987;
+  const OFFICE_COUNTS = [3, 4, 5];
+  const officeCount = pick(OFFICE_COUNTS);
+  const correctPin = String(foundationYear + officeCount);
+
+  // Calcolo randomizzato: prezzo/kg × peso
+  const PRICES_PER_KG = [28, 30, 33, 36];
+  const WEIGHTS = [1.0, 1.2, 1.5, 1.8];
+  const pricePerKg = pick(PRICES_PER_KG);
+  const panettoneWeight = pick(WEIGHTS);
+  const correctTotal = (pricePerKg * panettoneWeight).toFixed(2).replace('.', ',');
+  const correctTotalNorm = (pricePerKg * panettoneWeight).toFixed(2);
+
+  // Sequenza stampante randomizzata
+  const seqBase = shuffle(['C', '1', '2', '3']);
+  const correctSequence = [...seqBase, 'OK'];
+
+  // Posizione post-it randomizzata
+  const POSTIT_POSITIONS = [[6, 2], [2, 2], [6, 4]];
+  const postitPos = pick(POSTIT_POSITIONS);
+  const crumbsPos = [2, 4];
+
+  let selectedChar = null;
+
+  const state = {
+    started: false,
+    finished: false,
+    startTime: 0,
+    elapsedSec: 0,
+    roomIndex: 0,
+    player: { x: 2, y: 6, dir: 'up' },
+    playerChar: 'M',
+    flags: {
+      talkedElena: false,
+      checkedCrumbs: false,
+      foundPostIt: false,
+      foundPlaque: false,
+      foundBoard: false,
+      door1Open: false,
+      checkedTable: false,
+      checkedRadiator: false,
+      foundFlyer: false,
+      solvedReceipt: false,
+      door2Open: false,
+      foundToner: false,
+      foundManual: false,
+      fixedPrinter: false,
+      gotVipPass: false,
+      door3Open: false,
+      confutedLaura: false,
+      confutedDesy: false,
+      confutedCristina: false
+    },
+    inventory: [],
+    dialogActive: false,
+    dialogQueue: [],
+    dialogChoices: null,
+    lastNearKey: null,
+    animTick: 0
+  };
+
+  const rooms = [
+    {
+      name: '1. OPEN SPACE',
+      floorColor: '#cbd5e1',
+      floorAlt: '#bcc8d8',
+      wallColor: '#475569',
+      map: [
+        [1,1,1,1,1,1,1,3,1,1],
+        [1,5,0,0,0,0,0,0,9,1],
+        [1,11,2,2,0,0,2,2,0,1],
+        [1,0,0,0,0,0,0,0,0,1],
+        [1,0,13,2,0,0,2,2,0,1],
+        [1,0,0,0,0,0,0,0,0,1],
+        [1,9,0,0,0,0,0,0,12,1],
+        [1,1,1,1,1,1,1,1,1,1]
+      ],
+      npcs: [
+        {
+          id: 'elena',
+          name: 'Laura (Progettazione)',
+          color: SUSPECTS.laura.color,
+          hair: SUSPECTS.laura.hair,
+          x: 5, y: 3, dir: 'left',
+          moveTimer: 0,
+          patrol: [[5,3],[5,4],[4,4],[4,3]]
+        }
+      ],
+      interactables: [
+        {
+          x: postitPos[0], y: postitPos[1],
+          id: 'postit',
+          sparkle: () => !state.flags.foundPostIt,
+          onInteract: () => {
+            if (!state.flags.foundPostIt) {
+              state.flags.foundPostIt = true;
+              addItem('Post-it cifrato', `Trovato sulla scrivania: "PIN Porta Sala Caffè = ANNO DI FONDAZIONE + N° UFFICI". Servono due dati!`);
+              sfx.item();
+              openDialog('SCRIVANIA PROGETTAZIONE', [
+                'Sotto un righello sporco di zucchero a velo trovi un post-it giallo!',
+                'C\'è scritto: "PIN Porta Sala Caffè = ANNO DI FONDAZIONE + N° UFFICI".',
+                'Dove trovo questi due numeri? Forse sulla targa all\'ingresso e sulla bacheca!'
+              ]);
+            } else {
+              openDialog('SCRIVANIA PROGETTAZIONE', ['Il post-it cifrato è ancora lì: "PIN = ANNO DI FONDAZIONE + N° UFFICI".']);
+            }
+          }
+        },
+        {
+          x: 1, y: 2,
+          id: 'plaque',
+          sparkle: () => !state.flags.foundPlaque,
+          onInteract: () => {
+            if (!state.flags.foundPlaque) {
+              state.flags.foundPlaque = true;
+              addItem('Anno di Fondazione', `La targa appesa al muro recita: "Cooperativa Sociale ET — Fondata nel ${foundationYear}".`);
+              sfx.item();
+            }
+            openDialog('TARGA ALL\'INGRESSO', [`Una targa in ottone appesa al muro recita: "Cooperativa Sociale ET — Fondata nel ${foundationYear}".`]);
+          }
+        },
+        {
+          x: 8, y: 6,
+          id: 'board',
+          sparkle: () => !state.flags.foundBoard,
+          onInteract: () => {
+            if (!state.flags.foundBoard) {
+              state.flags.foundBoard = true;
+              addItem('Numero Uffici', `Sulla bacheca appesa al muro ci sono ${officeCount} foto con scrivanie piene di roba in sale diverse...`);
+              sfx.item();
+            }
+            openDialog('BACHECA DELLE FOTO', [`${officeCount} foto con scrivanie piene di roba in sale diverse. Sotto c'è scritto "Uffici usati: ${officeCount}".`]);
+          }
+        },
+        {
+          x: crumbsPos[0], y: crumbsPos[1],
+          id: 'crumbs',
+          sparkle: () => false,
+          onInteract: () => {
+            state.flags.checkedCrumbs = true;
+            openDialog('SCRIVANIA DI LAURA', ['Una tazza con scritto "Non parlarmi prima del 3° caffè" e qualche briciola sospetta.']);
+          }
+        },
+        {
+          x: 7, y: 0,
+          id: 'door1',
+          sparkle: () => !state.flags.door1Open && state.flags.foundPostIt,
+          onInteract: () => {
+            if (state.flags.door1Open) {
+              changeRoom(1, 2, 6);
+              return;
+            }
+            if (!state.flags.foundPostIt) {
+              sfx.error();
+              openDialog('PORTA SALA CAFFÈ', ['Serve un codice a 4 cifre. Chissà dove l\'ha scritto Laura...']);
+              return;
+            }
+            if (!state.flags.foundPlaque || !state.flags.foundBoard) {
+              sfx.error();
+              openDialog('PORTA SALA CAFFÈ', [
+                'Il tastierino chiede un PIN a 4 cifre.',
+                'Il post-it dice: "ANNO DI FONDAZIONE + N° UFFICI".',
+                'Mi manca uno dei due dati! Devo cercare in giro.'
+              ]);
+              return;
+            }
+            openPinDialog('PORTA SALA CAFFÈ', 'Inserisci il codice a 4 cifre (Anno Fondazione + N° Uffici):', correctPin, () => {
+              state.flags.door1Open = true;
+              rooms[0].map[0][7] = 4;
+              sfx.unlock();
+              openDialog('SISTEMA SICUREZZA', [`BEEP-BEEP! Codice ${correctPin} accettato. La porta per la Sala Caffè è aperta!`], () => {
+                changeRoom(1, 2, 6);
+              });
+            });
+          }
+        }
+      ]
+    },
+    {
+      name: '2. SALA CAFFÈ',
+      floorColor: '#fde68a',
+      floorAlt: '#fcd34d',
+      wallColor: '#78350f',
+      map: [
+        [1,1,1,1,1,1,1,3,1,1],
+        [1,6,6,0,0,0,0,0,9,1],
+        [1,0,0,0,2,2,0,0,0,1],
+        [1,0,0,0,2,2,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,1],
+        [1,2,0,0,0,0,0,2,0,1],
+        [1,0,4,0,0,0,0,0,0,1],
+        [1,1,1,1,1,1,1,1,1,1]
+      ],
+      npcs: [
+        {
+          id: 'valeri',
+          name: 'Dott.ssa Desy (Amm.)',
+          color: SUSPECTS.desy.color,
+          hair: SUSPECTS.desy.hair,
+          x: 3, y: 4, dir: 'up',
+          moveTimer: 0,
+          patrol: [[3,4],[2,4],[2,3],[3,3]]
+        }
+      ],
+      interactables: [
+        {
+          x: 4, y: 2,
+          id: 'emptyTable',
+          sparkle: () => !state.flags.checkedTable,
+          onInteract: () => {
+            if (!state.flags.checkedTable) {
+              state.flags.checkedTable = true;
+              addItem('Fiocco Rosso', `Il panettone era qui fino alle 11:30. Sul fiocco c'è scritto: "Panettone Artigianale da ${panettoneWeight} kg".`);
+              addItem('Scontrino Macchiato', `Lo scontrino della pasticceria è macchiato di caffè: si legge "Prezzo: ${pricePerKg},00 €/kg - Peso: ${panettoneWeight} kg - Totale: ???".`);
+              sfx.item();
+            }
+            openDialog('TAVOLO DEL BRINDISI', [
+              'Il vassoio dorato è vuoto! Resta solo il fiocco rosso.',
+              `Sul fiocco: "Panettone Artigianale da ${panettoneWeight} kg".`,
+              `Accanto c'è lo scontrino, ma una macchia di caffè copre il totale: "Prezzo: ${pricePerKg},00 €/kg - Peso: ${panettoneWeight} kg - Totale: ???".`
+            ]);
+          }
+        },
+        {
+          x: 5, y: 2,
+          id: 'emptyTable2',
+          sparkle: () => !state.flags.checkedTable,
+          onInteract: () => {
+            rooms[1].interactables[0].onInteract();
+          }
+        },
+        {
+          x: 1, y: 1,
+          id: 'radiator',
+          sparkle: () => !state.flags.checkedRadiator,
+          onInteract: () => {
+            if (!state.flags.checkedRadiator) {
+              state.flags.checkedRadiator = true;
+              addItem('Termosifone Bollente', 'Il riscaldamento della cucina è al massimo: qui dentro il cioccolato del panettone si sarebbe sciolto!');
+              sfx.item();
+            }
+            openDialog('TERMOSIFONE', ['Scottaaaa! La valvola è bloccata al massimo. Chiunque lasciasse un dolce qui lo farebbe squagliare!']);
+          }
+        },
+        {
+          x: 1, y: 3,
+          id: 'flyer',
+          sparkle: () => !state.flags.foundFlyer,
+          onInteract: () => {
+            if (!state.flags.foundFlyer) {
+              state.flags.foundFlyer = true;
+              addItem('Volantino Pasticceria', `Volantino attaccato al frigo: "Panettone Artigianale — ${pricePerKg},00 €/kg". Conferma il prezzo dello scontrino.`);
+              sfx.item();
+            }
+            openDialog('FRIGO', [`Un volantino della pasticceria dice: "Panettone Artigianale — ${pricePerKg},00 €/kg". Conferma il prezzo sullo scontrino.`]);
+          }
+        },
+        {
+          x: 2, y: 6,
+          id: 'backTo1',
+          sparkle: () => false,
+          onInteract: () => changeRoom(0, 7, 1)
+        },
+        {
+          x: 7, y: 0,
+          id: 'door2',
+          sparkle: () => !state.flags.door2Open && state.flags.solvedReceipt,
+          onInteract: () => {
+            if (state.flags.door2Open) {
+              changeRoom(2, 2, 6);
+            } else {
+              sfx.error();
+              openDialog('PORTA BLINDATA', ['Serve la Tessera Magnetica. Parla con la Dott.ssa Desy: devi calcolare il totale dello scontrino!']);
+            }
+          }
+        }
+      ]
+    },
+    {
+      name: '3. RIPOSTIGLIO',
+      floorColor: '#d1d5db',
+      floorAlt: '#9ca3af',
+      wallColor: '#374151',
+      map: [
+        [1,1,1,1,1,1,1,3,1,1],
+        [1,8,8,0,0,0,7,7,0,1],
+        [1,0,0,0,0,0,0,0,0,1],
+        [1,8,0,0,0,0,0,0,8,1],
+        [1,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,1],
+        [1,0,4,0,0,0,0,0,0,1],
+        [1,1,1,1,1,1,1,1,1,1]
+      ],
+      npcs: [
+        {
+          id: 'franco',
+          name: 'Cristina (Pulizie)',
+          color: SUSPECTS.cristina.color,
+          hair: SUSPECTS.cristina.hair,
+          x: 4, y: 3, dir: 'right',
+          moveTimer: 0,
+          patrol: [[4,3],[4,4],[5,4],[5,3]]
+        }
+      ],
+      interactables: [
+        {
+          x: 1, y: 1,
+          id: 'shelf',
+          sparkle: () => !state.flags.foundToner,
+          onInteract: () => {
+            if (!state.flags.foundToner) {
+              state.flags.foundToner = true;
+              addItem('Kit Sblocco Stampante', 'Pinzette e rullo pulitore trovati sullo scaffale del ripostiglio.');
+              sfx.item();
+              openDialog('SCAFFALE SCORTE', ['Tra risme di carta e detergenti trovi il Kit di Sblocco per la stampante!']);
+            } else {
+              openDialog('SCAFFALE SCORTE', ['Solo risme di carta A4 e detersivo al pino silvestre.']);
+            }
+          }
+        },
+        {
+          x: 2, y: 1,
+          id: 'manual',
+          sparkle: () => !state.flags.foundManual && state.flags.foundToner,
+          onInteract: () => {
+            if (!state.flags.foundManual) {
+              state.flags.foundManual = true;
+              addItem('Manuale Stampante', `Manuale trovato sullo scaffale: "Per sbloccare il rullo: premere ${seqBase.join('-')}, poi OK".`);
+              sfx.item();
+            }
+            openDialog('MANUALE STAMPANTE', [`Il manuale dice: "Sequenza di sblocco rullo: ${correctSequence.join(' → ')}".`]);
+          }
+        },
+        {
+          x: 6, y: 1,
+          id: 'printer',
+          sparkle: () => !state.flags.fixedPrinter,
+          onInteract: () => {
+            if (state.flags.fixedPrinter) {
+              openDialog('STAMPANTE MULTIFUNZIONE', [`Ora funziona! Il foglio recuperato dice: "ORDINE: Mettere al sicuro il dolce dal caldo fino alle 12:30!".`]);
+              return;
+            }
+            if (!state.flags.foundToner) {
+              sfx.error();
+              openDialog('STAMPANTE INCEPPATA', ['ERRORE CARTA! C\'è un foglio incastrato nel rullo, ma serve il Kit di Sblocco sullo scaffale a sinistra.']);
+              return;
+            }
+            if (!state.flags.foundManual) {
+              sfx.error();
+              openDialog('STAMPANTE INCEPPATA', [
+                'Hai il Kit, ma non sai la sequenza di sblocco!',
+                'Cerca il manuale sullo scaffale: serve per resettare il rullo.'
+              ]);
+              return;
+            }
+            openSequenceDialog('STAMPANTE MULTIFUNZIONE', `Esegui la sequenza di sblocco: ${correctSequence.join(' → ')}`, correctSequence, () => {
+              state.flags.fixedPrinter = true;
+              addItem('Foglio Stampato', 'Biglietto mezzo bruciacchiato: "Mettere al sicuro il dolce dal caldo fino al discorso del presidente!".');
+              sfx.item();
+              openDialog('STAMPANTE MULTIFUNZIONE', [
+                'Sequenza eseguita! Il rullo si libera e la stampante riparte.',
+                'Esce un foglio: "ORDINE: Mettere al sicuro il dolce dal caldo fino alle 12:30!".',
+                'Parla ora con Cristina per farti dare il Pass VIP!'
+              ]);
+            });
+          }
+        },
+        {
+          x: 2, y: 6,
+          id: 'backTo2',
+          sparkle: () => false,
+          onInteract: () => changeRoom(1, 7, 1)
+        },
+        {
+          x: 7, y: 0,
+          id: 'door3',
+          sparkle: () => !state.flags.door3Open && state.flags.gotVipPass,
+          onInteract: () => {
+            if (state.flags.door3Open) {
+              changeRoom(3, 4, 6);
+            } else {
+              sfx.error();
+              openDialog('SALA RIUNIONI', ['Accesso riservato! Serve il Pass VIP di Cristina.']);
+            }
+          }
+        }
+      ]
+    },
+    {
+      name: '4. SALA RIUNIONI',
+      floorColor: '#fecaca',
+      floorAlt: '#fca5a5',
+      wallColor: '#7f1d1d',
+      map: [
+        [1,1,1,1,1,1,1,1,1,1],
+        [1,5,0,0,10,0,0,0,5,1],
+        [1,0,0,2,2,2,2,0,0,1],
+        [1,0,0,2,2,2,2,0,0,1],
+        [1,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,4,0,0,0,0,1],
+        [1,1,1,1,1,1,1,1,1,1]
+      ],
+      npcs: [
+        {
+          id: 'presidente',
+          name: 'Andrea',
+          color: SUSPECTS.andrea.color,
+          hair: SUSPECTS.andrea.hair,
+          x: 5, y: 1, dir: 'down',
+          moveTimer: 0,
+          patrol: [[5,1],[6,1]]
+        },
+        {
+          id: 'elena_fin',
+          name: 'Laura',
+          color: SUSPECTS.laura.color,
+          hair: SUSPECTS.laura.hair,
+          x: 2, y: 3, dir: 'right',
+          moveTimer: 0,
+          patrol: [[2,3]]
+        },
+        {
+          id: 'valeri_fin',
+          name: 'Dott.ssa Desy',
+          color: SUSPECTS.desy.color,
+          hair: SUSPECTS.desy.hair,
+          x: 7, y: 3, dir: 'left',
+          moveTimer: 0,
+          patrol: [[7,3]]
+        }
+      ],
+      interactables: [
+        {
+          x: 4, y: 1,
+          id: 'panettone_box',
+          sparkle: () => true,
+          onInteract: () => {
+            openDialog('SCATOLA MISTERIOSA', ['C\'è una campana termica argento sul tavolo... Parla con Andrea per svelare il mistero!']);
+          }
+        },
+        {
+          x: 2, y: 1,
+          id: 'laura_desk',
+          sparkle: () => !state.flags.confutedLaura,
+          onInteract: () => {
+            if (!state.flags.confutedLaura) {
+              state.flags.confutedLaura = true;
+              addItem('Alibi di Laura', SUSPECTS.laura.alibi);
+              sfx.item();
+            }
+            openDialog('POSTAZIONE DI LAURA', [SUSPECTS.laura.alibi]);
+          }
+        },
+        {
+          x: 7, y: 1,
+          id: 'desy_desk',
+          sparkle: () => !state.flags.confutedDesy,
+          onInteract: () => {
+            if (!state.flags.confutedDesy) {
+              state.flags.confutedDesy = true;
+              addItem('Alibi di Desy', SUSPECTS.desy.alibi);
+              sfx.item();
+            }
+            openDialog('POSTAZIONE DI DESY', [SUSPECTS.desy.alibi]);
+          }
+        },
+        {
+          x: 5, y: 6,
+          id: 'cristina_cart',
+          sparkle: () => !state.flags.confutedCristina,
+          onInteract: () => {
+            if (!state.flags.confutedCristina) {
+              state.flags.confutedCristina = true;
+              addItem('Alibi di Cristina', SUSPECTS.cristina.alibi);
+              sfx.item();
+            }
+            openDialog('CARRELLO PULIZIE', [SUSPECTS.cristina.alibi]);
+          }
+        },
+        {
+          x: 4, y: 6,
+          id: 'backTo3',
+          sparkle: () => false,
+          onInteract: () => changeRoom(2, 7, 1)
+        }
+      ]
+    }
+  ];
+
+  function addItem(title, desc) {
+    if (!state.inventory.some(i => i.title === title)) {
+      state.inventory.push({ title, desc });
+    }
+  }
+
+  function changeRoom(idx, px, py) {
+    state.roomIndex = idx;
+    state.player.x = px;
+    state.player.y = py;
+    state.lastNearKey = null;
+    document.getElementById('hudRoom').textContent = rooms[idx].name;
+    sfx.blip();
+  }
+
+  function talkToNpc(npc) {
+    npc.moveTimer = 0;
+    const dx = state.player.x - npc.x;
+    const dy = state.player.y - npc.y;
+    if (Math.abs(dx) > Math.abs(dy)) npc.dir = dx > 0 ? 'right' : 'left';
+    else npc.dir = dy > 0 ? 'down' : 'up';
+
+    if (npc.id === 'elena') {
+      if (!state.flags.talkedElena) {
+        const choices = [
+          {
+            label: '1. [Gentile] "Ciao! Volevo solo farti gli auguri!"',
+            action: () => {
+              state.flags.talkedElena = true;
+              if (!state.flags.foundPostIt) {
+                openDialog(npc.name, [
+                  'Oh, che carino! Scusa la fretta, oggi siamo tutti di corsa.',
+                  'Se ti serve qualcosa dalla mia scrivania fai pure, ma non spostare le tavole!'
+                ]);
+              } else {
+                openDialog(npc.name, [
+                  'Oh, che carino! Scusa la fretta, oggi siamo tutti di corsa.',
+                  'Vedo che hai già trovato il post-it con il PIN per la Sala Caffè. Bravissimo!'
+                ]);
+              }
+            }
+          }
+        ];
+
+        if (state.flags.checkedCrumbs) {
+          choices.push({
+            label: '2. [Diretto] "Quelle briciole sono sospette..."',
+            action: () => {
+              state.flags.talkedElena = true;
+              if (!state.flags.foundPostIt) {
+                openDialog(npc.name, [
+                  'Ehi, calma Sherlock! È solo un biscotto della macchinetta!',
+                  'Se non ti fidi, controlla pure sulla mia scrivania a destra... ma non ci troverai nulla di strano.'
+                ]);
+              } else {
+                openDialog(npc.name, [
+                  'Ehi, calma Sherlock! È solo un biscotto della macchinetta!',
+                  'Comunque ho visto che hai preso il post-it con il codice. Usalo sul tastierino della porta!'
+                ]);
+              }
+            }
+          });
+        }
+
+        openChoiceDialog(npc.name, 'Ehi, sei il nuovo arrivato! Io sto finendo le tavole prima del brindisi... Perché mi fissi la scrivania?', choices);
+      } else {
+        if (!state.flags.foundPostIt) {
+          openDialog(npc.name, ['Dai un\'occhiata alla mia scrivania, magari trovi qualcosa di utile per la porta!']);
+        } else {
+          openDialog(npc.name, ['Hai già preso il post-it? Ricorda: PIN = anno di fondazione + numero uffici!']);
+        }
+      }
+    } else if (npc.id === 'valeri') {
+      if (state.flags.solvedReceipt) {
+        openDialog(npc.name, ['La porta per il Ripostiglio è già sbloccata. Vai a controllare chi c\'è di là!']);
+      } else if (!state.flags.checkedTable) {
+        sfx.error();
+        openDialog(npc.name, [
+          'Alt! Non toccare nulla! Il panettone è sparito e sto controllando le note spese.',
+          'Prima guarda bene il tavolo del brindisi qui accanto per vedere cosa è rimasto!'
+        ]);
+      } else if (!state.flags.foundFlyer) {
+        sfx.error();
+        openDialog(npc.name, [
+          'Lo scontrino è macchiato, vero? Non riesci a leggere il totale.',
+          'Però se conosci il prezzo al kg del panettone e il peso... puoi calcolarlo! Cerca un volantino in giro.'
+        ]);
+      } else {
+        openCalcDialog(npc.name, `Lo scontrino è macchiato. Ma tu hai prezzo al kg e peso. Calcola il totale (${pricePerKg} €/kg × ${panettoneWeight} kg) e inseriscilo nel tastierino!`, correctTotalNorm, () => {
+          state.flags.solvedReceipt = true;
+          state.flags.door2Open = true;
+          rooms[1].map[0][7] = 4;
+          addItem('Tessera Ripostiglio', 'Consegnata dalla Dott.ssa Desy dopo aver verificato il calcolo.');
+          sfx.unlock();
+          openDialog(npc.name, [
+            `Esatto! ${pricePerKg} €/kg × ${panettoneWeight} kg = ${correctTotal} €. Il calcolo torna!`,
+            'Tieni la Tessera Magnetica: ho appena sbloccato la porta del Ripostiglio in alto!'
+          ]);
+        });
+      }
+    } else if (npc.id === 'franco') {
+      if (state.flags.gotVipPass) {
+        openDialog(npc.name, ['La Sala Riunioni è aperta! Andrea ti aspetta per il gran finale.']);
+      } else if (!state.flags.fixedPrinter) {
+        if (!state.flags.foundToner) {
+          openDialog(npc.name, [
+            'Ciao ragazzo! Ho visto qualcuno passare con una campana termica poco fa...',
+            'Ma prima aiutami: la stampante qui dietro si è inceppata. Prendi il Kit sullo scaffale e liberala!'
+          ]);
+        } else if (!state.flags.foundManual) {
+          openDialog(npc.name, [
+            'Hai già il Kit? Bene! Ma ti serve anche il manuale per la sequenza di sblocco.',
+            'Cerca sullo scaffale: c\'è un manuale della stampante!'
+          ]);
+        } else {
+          openDialog(npc.name, [
+            'Hai Kit e manuale? Allora vai alla stampante e esegui la sequenza!',
+            'Poi torna da me!'
+          ]);
+        }
+      } else {
+        state.flags.gotVipPass = true;
+        state.flags.door3Open = true;
+        rooms[2].map[0][7] = 4;
+        addItem('Pass VIP Sala Riunioni', 'Cristina ti ha aperto la porta per il confronto finale.');
+        sfx.unlock();
+        openDialog(npc.name, [
+          'Grande! Hai sistemato la stampante in un attimo.',
+          'Tieni il Pass VIP: ho aperto la porta della Sala Riunioni. Vai a svelare il mistero!'
+        ]);
+      }
+    } else if (npc.id === 'presidente') {
+      const options = [
+        { id: 'laura', label: 'A) Laura, per portarlo a casa' },
+        { id: 'desy', label: 'B) Desy, per rivenderlo' },
+        { id: 'cristina', label: 'C) Cristina, per pulire il tavolo' },
+        { id: 'andrea', label: 'D) Andrea, per salvarlo dal caldo' }
+      ];
+      const choices = options.map(opt => ({
+        label: opt.label,
+        action: () => {
+          if (opt.id === culpritId) {
+            const hasHeatClue = state.flags.checkedRadiator;
+            const hasPrinterClue = state.flags.fixedPrinter;
+            if (!hasHeatClue || !hasPrinterClue) {
+              sfx.error();
+              openDialog(npc.name, [
+                'Non hai abbastanza prove! Ti mancano indizi sul termosifone e sulla stampante.',
+                'Torna indietro e completa le indagini prima di accusare!'
+              ]);
+            } else {
+              finishGame();
+            }
+          } else {
+            const alibiFlag = 'confuted' + opt.id.charAt(0).toUpperCase() + opt.id.slice(1);
+            if (state.flags[alibiFlag]) {
+              sfx.error();
+              openDialog(npc.name, [`No! Hai trovato il suo alibi: ${SUSPECTS[opt.id].name} non c'entra. Rileggi i tuoi appunti!`]);
+            } else {
+              sfx.error();
+              openDialog(npc.name, [`Non hai prove contro ${SUSPECTS[opt.id].name}. Esplora la Sala Riunioni e trova il suo alibi!`]);
+            }
+          }
+        }
+      }));
+      openChoiceDialog(npc.name, 'Benvenuto al brindisi! Tutti cercano il Panettone... Hai scoperto chi l\'ha preso e perché?', choices);
+    } else {
+      openDialog(npc.name, ['Non vediamo l\'ora di tagliare il panettone! Dicci cosa hai scoperto!']);
+    }
+  }
+
+  function finishGame() {
+    state.finished = true;
+    sfx.win();
+    const mins = String(Math.floor(state.elapsedSec / 60)).padStart(2, '0');
+    const secs = String(state.elapsedSec % 60).padStart(2, '0');
+    const alibiCount = [state.flags.confutedLaura, state.flags.confutedDesy, state.flags.confutedCristina].filter(Boolean).length;
+    const playerName = state.playerChar === 'F' ? 'Martina' : 'Marco';
+    const culpritName = culprit.name;
+    document.getElementById('winSummary').innerHTML =
+      `Tempo finale: <strong style="color:#0be881;">${mins}:${secs}</strong><br>` +
+      `Alibi trovati: <strong style="color:#ffd32a;">${alibiCount}/3</strong><br><br>` +
+      `<strong>${culpritName}</strong> ${culprit.motive}<br><br>` +
+      `Brava/o ${playerName}! Buon Pranzo di Natale a tutto l'ufficio! 🥂`;
+    document.getElementById('winScreen').classList.remove('hidden');
+  }
+
+  const dialogBox = document.getElementById('dialogBox');
+  const dialogSpeaker = document.getElementById('dialogSpeaker');
+  const dialogText = document.getElementById('dialogText');
+  const dialogChoices = document.getElementById('dialogChoices');
+  const dialogNextHint = document.getElementById('dialogNextHint');
+  let onDialogEndCallback = null;
+
+  function openDialog(speaker, lines, onEnd = null) {
+    state.dialogActive = true;
+    state.dialogQueue = [...lines];
+    state.dialogChoices = null;
+    onDialogEndCallback = onEnd;
+    dialogSpeaker.textContent = speaker;
+    dialogChoices.innerHTML = '';
+    dialogNextHint.classList.remove('hidden');
+    dialogBox.classList.remove('hidden');
+    advanceDialog();
+  }
+
+  function openChoiceDialog(speaker, promptText, choices) {
+    state.dialogActive = true;
+    state.dialogQueue = [];
+    state.dialogChoices = choices;
+    onDialogEndCallback = null;
+    dialogSpeaker.textContent = speaker;
+    dialogText.textContent = promptText;
+    dialogNextHint.classList.add('hidden');
+    dialogChoices.innerHTML = '';
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.textContent = c.label;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sfx.blip();
+        closeDialog(false);
+        c.action();
+      });
+      dialogChoices.appendChild(btn);
+    });
+    dialogBox.classList.remove('hidden');
+  }
+
+  function openPinDialog(speaker, promptText, correctPin, onSuccess) {
+    state.dialogActive = true;
+    state.dialogQueue = [];
+    state.dialogChoices = ['pin'];
+    onDialogEndCallback = null;
+    dialogSpeaker.textContent = speaker;
+    dialogText.textContent = promptText;
+    dialogNextHint.classList.add('hidden');
+    dialogChoices.innerHTML = '';
+
+    let currentPin = '';
+    const pad = document.createElement('div');
+    pad.className = 'pin-pad';
+
+    const disp = document.createElement('div');
+    disp.className = 'pin-display';
+    disp.textContent = '----';
+    pad.appendChild(disp);
+
+    const keys = ['1','2','3','4','5','6','7','8','9','C','0','OK'];
+    keys.forEach(k => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pin-key';
+      btn.textContent = k;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (k === 'C') {
+          currentPin = '';
+          sfx.blip();
+        } else if (k === 'OK') {
+          if (currentPin === correctPin) {
+            closeDialog(false);
+            onSuccess();
+            return;
+          } else {
+            sfx.error();
+            currentPin = '';
+            disp.textContent = 'ERR!';
+            return;
+          }
+        } else if (currentPin.length < 4) {
+          currentPin += k;
+          sfx.blip();
+        }
+        disp.textContent = currentPin.padEnd(4, '-');
+      });
+      pad.appendChild(btn);
+    });
+
+    dialogChoices.appendChild(pad);
+    dialogBox.classList.remove('hidden');
+  }
+
+  function openSequenceDialog(speaker, promptText, correctSequence, onSuccess) {
+    state.dialogActive = true;
+    state.dialogQueue = [];
+    state.dialogChoices = ['sequence'];
+    onDialogEndCallback = null;
+    dialogSpeaker.textContent = speaker;
+    dialogText.textContent = promptText;
+    dialogNextHint.classList.add('hidden');
+    dialogChoices.innerHTML = '';
+
+    let currentSeq = [];
+    const pad = document.createElement('div');
+    pad.className = 'pin-pad';
+
+    const disp = document.createElement('div');
+    disp.className = 'pin-display';
+    disp.textContent = '----';
+    pad.appendChild(disp);
+
+    const keys = ['C','1','2','3','4','5','OK'];
+    keys.forEach(k => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pin-key';
+      btn.textContent = k;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (k === 'C') {
+          currentSeq = [];
+          sfx.blip();
+        } else if (k === 'OK') {
+          if (currentSeq.join('') === correctSequence.join('')) {
+            closeDialog(false);
+            onSuccess();
+            return;
+          } else {
+            sfx.error();
+            currentSeq = [];
+            disp.textContent = 'ERR!';
+            return;
+          }
+        } else if (currentSeq.length < correctSequence.length) {
+          currentSeq.push(k);
+          sfx.blip();
+        }
+        disp.textContent = currentSeq.join('').padEnd(correctSequence.length, '-');
+      });
+      pad.appendChild(btn);
+    });
+
+    dialogChoices.appendChild(pad);
+    dialogBox.classList.remove('hidden');
+  }
+
+  function openCalcDialog(speaker, promptText, correctValue, onSuccess) {
+    state.dialogActive = true;
+    state.dialogQueue = [];
+    state.dialogChoices = ['calc'];
+    onDialogEndCallback = null;
+    dialogSpeaker.textContent = speaker;
+    dialogText.textContent = promptText;
+    dialogNextHint.classList.add('hidden');
+    dialogChoices.innerHTML = '';
+
+    let currentValue = '';
+    const pad = document.createElement('div');
+    pad.className = 'pin-pad';
+
+    const disp = document.createElement('div');
+    disp.className = 'pin-display';
+    disp.textContent = '-----';
+    pad.appendChild(disp);
+
+    const keys = ['1','2','3','4','5','6','7','8','9','C','0',',','OK'];
+    keys.forEach(k => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pin-key';
+      btn.textContent = k;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (k === 'C') {
+          currentValue = '';
+          sfx.blip();
+        } else if (k === 'OK') {
+          const normalized = currentValue.replace(',', '.');
+          if (normalized === correctValue.replace(',', '.')) {
+            closeDialog(false);
+            onSuccess();
+            return;
+          } else {
+            sfx.error();
+            currentValue = '';
+            disp.textContent = 'ERR!';
+            return;
+          }
+        } else if (currentValue.length < 6) {
+          currentValue += k;
+          sfx.blip();
+        }
+        disp.textContent = currentValue.padEnd(5, '-');
+      });
+      pad.appendChild(btn);
+    });
+
+    dialogChoices.appendChild(pad);
+    dialogBox.classList.remove('hidden');
+  }
+
+  function advanceDialog() {
+    if (!state.dialogActive) return;
+    if (state.dialogChoices) return;
+    if (state.dialogQueue.length > 0) {
+      dialogText.textContent = state.dialogQueue.shift();
+      dialogNextHint.classList.remove('hidden');
+      sfx.blip();
+    } else {
+      closeDialog(true);
+    }
+  }
+
+  function closeDialog(runCallback = true) {
+    state.dialogActive = false;
+    state.dialogQueue = [];
+    state.dialogChoices = null;
+    dialogBox.classList.add('hidden');
+    rooms[state.roomIndex].npcs.forEach(n => n.moveTimer = 0);
+    if (runCallback && onDialogEndCallback) {
+      const cb = onDialogEndCallback;
+      onDialogEndCallback = null;
+      cb();
+    }
+  }
+
+  function isBlocked(rx, ry) {
+    if (rx < 0 || rx >= COLS || ry < 0 || ry >= ROWS) return true;
+    const room = rooms[state.roomIndex];
+    const t = room.map[ry][rx];
+    if ([1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(t)) return true;
+    if (room.npcs.some(n => n.x === rx && n.y === ry)) return true;
+    return false;
+  }
+
+  function movePlayer(dx, dy, dir) {
+    if (!state.started || state.finished || state.dialogActive) return;
+    if (!document.getElementById('invScreen').classList.contains('hidden')) return;
+    if (!document.getElementById('helpScreen').classList.contains('hidden')) return;
+
+    state.player.dir = dir;
+    const nx = state.player.x + dx;
+    const ny = state.player.y + dy;
+
+    const room = rooms[state.roomIndex];
+    if (nx >= 0 && nx < COLS && ny >= 0 && ny < ROWS && room.map[ny][nx] === 4) {
+      const inter = room.interactables.find(i => i.x === nx && i.y === ny);
+      if (inter) {
+        inter.onInteract();
+        return;
+      }
+    }
+
+    if (!isBlocked(nx, ny)) {
+      state.player.x = nx;
+      state.player.y = ny;
+      sfx.step();
+    }
+    checkProximityAlert();
+  }
+
+  function getNearbyTarget() {
+    const room = rooms[state.roomIndex];
+    const dirOffsets = {
+      up: [0, -1],
+      down: [0, 1],
+      left: [-1, 0],
+      right: [1, 0]
+    };
+    const [fdx, fdy] = dirOffsets[state.player.dir];
+    const fx = state.player.x + fdx;
+    const fy = state.player.y + fdy;
+
+    let npc = room.npcs.find(n => n.x === fx && n.y === fy);
+    if (npc) return { type: 'npc', obj: npc, x: npc.x, y: npc.y, important: true };
+
+    let inter = room.interactables.find(i => i.x === fx && i.y === fy);
+    if (inter) return { type: 'inter', obj: inter, x: inter.x, y: inter.y, important: inter.sparkle() };
+
+    const neighbors = [[0,-1],[0,1],[-1,0],[1,0]];
+    for (const [ox, oy] of neighbors) {
+      const ax = state.player.x + ox;
+      const ay = state.player.y + oy;
+      npc = room.npcs.find(n => n.x === ax && n.y === ay);
+      if (npc) return { type: 'npc', obj: npc, x: npc.x, y: npc.y, important: true };
+      inter = room.interactables.find(i => i.x === ax && i.y === ay);
+      if (inter) return { type: 'inter', obj: inter, x: inter.x, y: inter.y, important: inter.sparkle() };
+    }
+    return null;
+  }
+
+  function checkProximityAlert() {
+    const target = getNearbyTarget();
+    const key = target ? `${state.roomIndex}_${target.x}_${target.y}` : null;
+    if (key && key !== state.lastNearKey) {
+      sfx.near();
+    }
+    state.lastNearKey = key;
+  }
+
+  function handleActionA() {
+    if (!state.started) return;
+    if (!document.getElementById('invScreen').classList.contains('hidden')) {
+      document.getElementById('invScreen').classList.add('hidden');
+      return;
+    }
+    if (!document.getElementById('helpScreen').classList.contains('hidden')) {
+      document.getElementById('helpScreen').classList.add('hidden');
+      return;
+    }
+    if (state.dialogActive) {
+      advanceDialog();
+      return;
+    }
+
+    const target = getNearbyTarget();
+    if (target) {
+      if (target.type === 'npc') talkToNpc(target.obj);
+      else target.obj.onInteract();
+    }
+  }
+
+  function handleActionB() {
+    if (!document.getElementById('invScreen').classList.contains('hidden')) {
+      document.getElementById('invScreen').classList.add('hidden');
+      sfx.blip();
+      return;
+    }
+    if (!document.getElementById('helpScreen').classList.contains('hidden')) {
+      document.getElementById('helpScreen').classList.add('hidden');
+      sfx.blip();
+      return;
+    }
+    if (state.dialogActive && !state.dialogChoices) {
+      advanceDialog();
+    }
+  }
+
+  function drawSpriteCharacter(px, py, shirtColor, hairColor, dir, isPlayer = false) {
+    const x = px * TILE;
+    const y = py * TILE;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(x + 7, y + 26, 18, 4);
+
+    ctx.fillStyle = '#1e272e';
+    ctx.fillRect(x + 10, y + 21, 4, 6);
+    ctx.fillRect(x + 18, y + 21, 4, 6);
+
+    ctx.fillStyle = shirtColor;
+    ctx.fillRect(x + 8, y + 13, 16, 9);
+
+    if (isPlayer) {
+      ctx.fillStyle = '#ffd32a';
+      ctx.fillRect(x + 19, y + 15, 3, 4);
+    } else {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x + 14, y + 14, 4, 4);
+    }
+
+    // Testa
+    ctx.fillStyle = '#ffcccc';
+    ctx.fillRect(x + 9, y + 4, 14, 10);
+
+    // Capelli: gestione per direzione
+    if (isPlayer) {
+      if (state.playerChar === 'F') {
+        // Martina: capelli lunghi castani
+        ctx.fillStyle = '#6b4423';
+        if (dir === 'up') {
+          // Vista da dietro: tutta la parte superiore e posteriore coperta
+          ctx.fillRect(x + 9, y + 2, 14, 12);
+        } else {
+          ctx.fillRect(x + 9, y + 2, 14, 4);
+          ctx.fillRect(x + 8, y + 4, 3, 8);
+          ctx.fillRect(x + 21, y + 4, 3, 8);
+        }
+      } else {
+        // Marco: capelli corti scuri
+        ctx.fillStyle = '#334155';
+        if (dir === 'up') {
+          ctx.fillRect(x + 9, y + 2, 14, 8);
+        } else {
+          ctx.fillRect(x + 9, y + 2, 14, 3);
+        }
+      }
+      ctx.fillStyle = '#ffd32a';
+      ctx.fillRect(x + 10, y + 15, 5, 3);
+    } else {
+      // NPC
+      ctx.fillStyle = hairColor;
+      if (dir === 'up') {
+        // Vista da dietro: tutta la parte superiore/posteriore coperta
+        ctx.fillRect(x + 9, y + 2, 14, 10);
+      } else {
+        ctx.fillRect(x + 8, y + 2, 16, 4);
+        ctx.fillRect(x + 8, y + 4, 2, 5);
+        ctx.fillRect(x + 22, y + 4, 2, 5);
+      }
+    }
+
+    // Occhi (solo se non è girato di spalle)
+    ctx.fillStyle = '#1e272e';
+    if (dir === 'down') {
+      ctx.fillRect(x + 11, y + 9, 2, 2);
+      ctx.fillRect(x + 19, y + 9, 2, 2);
+    } else if (dir === 'left') {
+      ctx.fillRect(x + 10, y + 9, 2, 2);
+      ctx.fillRect(x + 15, y + 9, 2, 2);
+    } else if (dir === 'right') {
+      ctx.fillRect(x + 15, y + 9, 2, 2);
+      ctx.fillRect(x + 20, y + 9, 2, 2);
+    }
+  }
+
+  function drawTile(t, c, r, room) {
+    const x = c * TILE;
+    const y = r * TILE;
+
+    ctx.fillStyle = (c + r) % 2 === 0 ? room.floorColor : room.floorAlt;
+    ctx.fillRect(x, y, TILE, TILE);
+
+    if (t === 1) {
+      ctx.fillStyle = room.wallColor;
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(x, y, TILE, 4);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.fillRect(x, y + 26, TILE, 6);
+    } else if (t === 2) {
+      ctx.fillStyle = '#8d6e63';
+      ctx.fillRect(x + 2, y + 4, 28, 22);
+      ctx.fillStyle = '#a1887f';
+      ctx.fillRect(x + 2, y + 4, 28, 16);
+      ctx.fillStyle = '#4e342e';
+      ctx.fillRect(x + 4, y + 26, 4, 4);
+      ctx.fillRect(x + 24, y + 26, 4, 4);
+    } else if (t === 3) {
+      ctx.fillStyle = '#b91c1c';
+      ctx.fillRect(x + 2, y + 2, 28, 28);
+      ctx.strokeStyle = '#ffd32a';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x + 4, y + 4, 24, 24);
+      ctx.fillStyle = '#ffd32a';
+      ctx.fillRect(x + 22, y + 14, 4, 4);
+    } else if (t === 4) {
+      ctx.fillStyle = '#059669';
+      ctx.fillRect(x + 4, y + 2, 24, 28);
+      ctx.fillStyle = '#a7f3d0';
+      ctx.fillRect(x + 12, y + 8, 8, 16);
+    } else if (t === 5) {
+      ctx.fillStyle = '#5d4037';
+      ctx.fillRect(x + 13, y + 24, 6, 6);
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(x + 6, y + 18, 20, 6);
+      ctx.fillRect(x + 9, y + 12, 14, 6);
+      ctx.fillRect(x + 12, y + 6, 8, 6);
+      ctx.fillStyle = '#ffd32a';
+      ctx.fillRect(x + 14, y + 2, 4, 4);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(x + 10, y + 19, 3, 3);
+      ctx.fillRect(x + 19, y + 14, 3, 3);
+    } else if (t === 6) {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(x + 3, y + 8, 26, 18);
+      ctx.fillStyle = '#ef4444';
+      for (let i = 6; i <= 24; i += 5) {
+        ctx.fillRect(x + i, y + 10, 2, 14);
+      }
+    } else if (t === 7) {
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(x + 4, y + 8, 24, 18);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(x + 9, y + 4, 14, 5);
+      ctx.fillStyle = state.flags.fixedPrinter ? '#10b981' : '#ef4444';
+      ctx.fillRect(x + 22, y + 11, 3, 3);
+    } else if (t === 8) {
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(x + 3, y + 3, 26, 26);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(x + 5, y + 8, 22, 6);
+      ctx.fillRect(x + 5, y + 18, 22, 6);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(x + 7, y + 9, 6, 4);
+    } else if (t === 9) {
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(x + 10, y + 18, 12, 10);
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(x + 8, y + 8, 16, 10);
+    } else if (t === 10) {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(x + 6, y + 8, 20, 18);
+      ctx.fillStyle = '#ffd32a';
+      ctx.fillRect(x + 14, y + 4, 4, 4);
+    } else if (t === 11) {
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(x + 4, y + 4, 24, 20);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(x + 6, y + 6, 20, 16);
+      ctx.fillStyle = '#92400e';
+      ctx.fillRect(x + 8, y + 9, 16, 2);
+      ctx.fillRect(x + 8, y + 13, 12, 2);
+      ctx.fillRect(x + 8, y + 17, 14, 2);
+      ctx.fillStyle = '#1e272e';
+      ctx.fillRect(x + 15, y + 2, 2, 2);
+    } else if (t === 12) {
+      ctx.fillStyle = '#1e40af';
+      ctx.fillRect(x + 4, y + 4, 24, 20);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(x + 6, y + 6, 20, 16);
+      const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+      for (let i = 0; i < 6; i++) {
+        const fx = x + 7 + (i % 3) * 6;
+        const fy = y + 8 + Math.floor(i / 3) * 7;
+        ctx.fillStyle = colors[i];
+        ctx.fillRect(fx, fy, 4, 5);
+      }
+      ctx.fillStyle = '#1e272e';
+      ctx.fillRect(x + 15, y + 2, 2, 2);
+    } else if (t === 13) {
+      ctx.fillStyle = '#8d6e63';
+      ctx.fillRect(x + 2, y + 4, 28, 22);
+      ctx.fillStyle = '#a1887f';
+      ctx.fillRect(x + 2, y + 4, 28, 16);
+      ctx.fillStyle = '#4e342e';
+      ctx.fillRect(x + 4, y + 26, 4, 4);
+      ctx.fillRect(x + 24, y + 26, 4, 4);
+      ctx.fillStyle = '#e84393';
+      ctx.fillRect(x + 18, y + 10, 6, 6);
+      ctx.fillStyle = '#2d3436';
+      ctx.fillRect(x + 19, y + 11, 4, 3);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(x + 8, y + 18, 2, 2);
+      ctx.fillRect(x + 12, y + 20, 2, 2);
+      ctx.fillRect(x + 15, y + 17, 2, 2);
+    }
+  }
+
+  function drawSparkle(px, py) {
+    const x = px * TILE + 16;
+    const y = py * TILE + 14;
+    const pulse = Math.sin(state.animTick * 0.15);
+    if (pulse > 0) {
+      ctx.fillStyle = '#ffd32a';
+      ctx.fillRect(x - 1, y - 5, 2, 10);
+      ctx.fillRect(x - 5, y - 1, 10, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x - 1, y - 1, 2, 2);
+    }
+  }
+
+  function drawExclamationBubble(px, py, isImportant) {
+    const bob = Math.sin(state.animTick * 0.2) * 2;
+    const bx = px * TILE + 8;
+    const by = py * TILE - 14 + bob;
+
+    ctx.fillStyle = isImportant ? '#ffd32a' : '#e0f2fe';
+    ctx.fillRect(bx, by, 16, 14);
+    ctx.strokeStyle = '#1e272e';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, by, 16, 14);
+
+    ctx.fillStyle = isImportant ? '#c23616' : '#0369a1';
+    ctx.fillRect(bx + 7, by + 2, 2, 6);
+    ctx.fillRect(bx + 7, by + 10, 2, 2);
+  }
+
+  function render() {
+    state.animTick++;
+    const room = rooms[state.roomIndex];
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        drawTile(room.map[r][c], c, r, room);
+      }
+    }
+
+    room.interactables.forEach(inter => {
+      if (inter.sparkle()) {
+        drawSparkle(inter.x, inter.y);
+      }
+    });
+
+    room.npcs.forEach(npc => {
+      drawSpriteCharacter(npc.x, npc.y, npc.color, npc.hair, npc.dir, false);
+    });
+
+    drawSpriteCharacter(state.player.x, state.player.y, '#ef4444', '#2d3436', state.player.dir, true);
+
+    if (state.started && !state.dialogActive) {
+      const target = getNearbyTarget();
+      if (target) {
+        drawExclamationBubble(target.x, target.y, target.important);
+      }
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  setInterval(() => {
+    if (!state.started || state.finished) return;
+    state.elapsedSec++;
+    const mins = String(Math.floor(state.elapsedSec / 60)).padStart(2, '0');
+    const secs = String(state.elapsedSec % 60).padStart(2, '0');
+    document.getElementById('hudTimer').textContent = `${mins}:${secs}`;
+
+    if (state.dialogActive) return;
+    const room = rooms[state.roomIndex];
+    room.npcs.forEach(npc => {
+      if (npc.patrol.length <= 1) return;
+      const dist = Math.abs(npc.x - state.player.x) + Math.abs(npc.y - state.player.y);
+      if (dist <= 1) return;
+
+      npc.moveTimer++;
+      if (npc.moveTimer >= 2) {
+        npc.moveTimer = 0;
+        const nextIdx = (npc.patrol.findIndex(p => p[0] === npc.x && p[1] === npc.y) + 1) % npc.patrol.length;
+        const [nx, ny] = npc.patrol[nextIdx];
+        if (!(nx === state.player.x && ny === state.player.y)) {
+          if (nx > npc.x) npc.dir = 'right';
+          else if (nx < npc.x) npc.dir = 'left';
+          else if (ny > npc.y) npc.dir = 'down';
+          else if (ny < npc.y) npc.dir = 'up';
+          npc.x = nx;
+          npc.y = ny;
+          checkProximityAlert();
+        }
+      }
+    });
+  }, 1000);
+
+  function bindButton(id, handler) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let pointerFired = false;
+
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      pointerFired = true;
+      el.classList.add('pressed');
+      handler();
+    });
+
+    const release = () => {
+      el.classList.remove('pressed');
+      setTimeout(() => { pointerFired = false; }, 120);
+    };
+
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointerleave', release);
+    el.addEventListener('pointercancel', release);
+
+    el.addEventListener('click', (e) => {
+      if (pointerFired) {
+        pointerFired = false;
+        return;
+      }
+      handler();
+    });
+  }
+
+  document.querySelectorAll('.char-choice').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.char-choice').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedChar = el.dataset.char;
+      sfx.blip();
+    });
+  });
+
+  bindButton('btnStart', () => {
+    if (!selectedChar) {
+      sfx.error();
+      openDialog('SISTEMA', ['Scegli prima chi vuoi essere (Marco o Martina)!']);
+      return;
+    }
+    state.playerChar = selectedChar;
+    initAudio();
+    sfx.unlock();
+    state.started = true;
+    state.startTime = Date.now();
+    document.getElementById('startScreen').classList.add('hidden');
+    const playerName = selectedChar === 'F' ? 'Martina' : 'Marco';
+    openDialog('SARA (AL TELEFONO)', [
+      `Ciao ${playerName}! Benvenuto/a in Cooperativa! Il Panettone di Natale è sparito dalla Sala Caffè!`,
+      'Indaga tu che sei il Nuovo Arrivato: avvicinati agli oggetti con il "!" e premi A.',
+      'Attenzione: alcuni enigmi richiedono di incrociare più indizi. Controlla il taccuino con INDIZI!'
+    ]);
+  });
+
+  bindButton('btnRestart', () => {
+    location.reload();
+  });
+
+  bindButton('btnUp', () => movePlayer(0, -1, 'up'));
+  bindButton('btnDown', () => movePlayer(0, 1, 'down'));
+  bindButton('btnLeft', () => movePlayer(-1, 0, 'left'));
+  bindButton('btnRight', () => movePlayer(1, 0, 'right'));
+  bindButton('btnA', handleActionA);
+  bindButton('btnB', handleActionB);
+
+  dialogBox.addEventListener('click', () => {
+    if (!state.dialogChoices) advanceDialog();
+  });
+
+  canvas.addEventListener('click', (e) => {
+    if (!state.started || state.finished) return;
+    if (state.dialogActive) {
+      if (!state.dialogChoices) advanceDialog();
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const cx = Math.floor(((e.clientX - rect.left) * scaleX) / TILE);
+    const cy = Math.floor(((e.clientY - rect.top) * scaleY) / TILE);
+
+    const dx = cx - state.player.x;
+    const dy = cy - state.player.y;
+
+    if (Math.abs(dx) + Math.abs(dy) === 1) {
+      if (dx === 1) state.player.dir = 'right';
+      else if (dx === -1) state.player.dir = 'left';
+      else if (dy === 1) state.player.dir = 'down';
+      else if (dy === -1) state.player.dir = 'up';
+
+      const room = rooms[state.roomIndex];
+      const npc = room.npcs.find(n => n.x === cx && n.y === cy);
+      if (npc) { talkToNpc(npc); return; }
+      const inter = room.interactables.find(i => i.x === cx && i.y === cy);
+      if (inter) { inter.onInteract(); return; }
+    }
+
+    if (Math.abs(dx) >= Math.abs(dy) && dx !== 0) {
+      movePlayer(dx > 0 ? 1 : -1, 0, dx > 0 ? 'right' : 'left');
+    } else if (dy !== 0) {
+      movePlayer(0, dy > 0 ? 1 : -1, dy > 0 ? 'down' : 'up');
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'w', 'W'].includes(e.key)) { e.preventDefault(); movePlayer(0, -1, 'up'); }
+    else if (['ArrowDown', 's', 'S'].includes(e.key)) { e.preventDefault(); movePlayer(0, 1, 'down'); }
+    else if (['ArrowLeft', 'a', 'A'].includes(e.key)) { e.preventDefault(); movePlayer(-1, 0, 'left'); }
+    else if (['ArrowRight', 'd', 'D'].includes(e.key)) { e.preventDefault(); movePlayer(1, 0, 'right'); }
+    else if (['Enter', ' ', 'z', 'Z'].includes(e.key)) { e.preventDefault(); handleActionA(); }
+    else if (['Escape', 'x', 'X'].includes(e.key)) { e.preventDefault(); handleActionB(); }
+  });
+
+  bindButton('btnInv', () => {
+    sfx.blip();
+    const list = document.getElementById('invList');
+    if (state.inventory.length === 0) {
+      list.innerHTML = '<p class="intro-text">Nessun indizio raccolto finora. Esplora l\'ufficio!</p>';
+    } else {
+      list.innerHTML = state.inventory.map(i => `<div class="inv-item"><strong>• ${i.title}</strong><br>${i.desc}</div>`).join('');
+    }
+    document.getElementById('invScreen').classList.remove('hidden');
+  });
+
+  bindButton('btnCloseInv', () => {
+    sfx.blip();
+    document.getElementById('invScreen').classList.add('hidden');
+  });
+
+  bindButton('btnHelp', () => {
+    sfx.blip();
+    document.getElementById('helpScreen').classList.remove('hidden');
+  });
+
+  bindButton('btnCloseHelp', () => {
+    sfx.blip();
+    document.getElementById('helpScreen').classList.add('hidden');
+  });
+
+  bindButton('btnAudio', () => {
+    audioEnabled = !audioEnabled;
+    document.getElementById('btnAudio').textContent = audioEnabled ? '🔊' : '🔇';
+    if (audioEnabled) sfx.blip();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
