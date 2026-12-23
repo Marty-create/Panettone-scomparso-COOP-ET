@@ -257,6 +257,35 @@
     background: #ffd32a;
   }
 
+  .pin-pad-wrap {
+    position: relative;
+    display: inline-block;
+  }
+
+  .pin-close {
+    position: absolute;
+    top: -34px;
+    right: 0;
+    width: 28px;
+    height: 28px;
+    background: #c23616;
+    color: #fff;
+    border: 2px solid #1e272e;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    touch-action: manipulation;
+    z-index: 20;
+  }
+
+  .pin-close:active {
+    transform: translateY(1px);
+  }
+
   .overlay-screen {
     position: absolute;
     inset: 0;
@@ -727,7 +756,7 @@
       color: '#e84393',
       hair: '#2d3436',
       motive: 'Ha nascosto il Panettone nel ripostiglio per portarlo a casa alla sua famiglia: le tavole erano chiuse da ore!',
-      alibi: 'Le tavole sono ancora aperte e il post-it è al suo posto. Laura era impegnata a lavorare: non c\'entra!'
+      alibi: 'Sulla scrivania ci sono tavole ancora aperte, un righello e un post-it con un PIN. Nessuna traccia del dolce, ma il lavoro è chiaramente in corso.'
     },
     desy: {
       name: 'Dott.ssa Desy',
@@ -735,7 +764,7 @@
       color: '#0984e3',
       hair: '#636e72',
       motive: 'Ha nascosto il Panettone in Sala Riunioni per rivenderlo a un collezionista: lo scontrino era falso!',
-      alibi: 'Le note spese sono aperte e lo scontrino è verificato. Desy stava controllando i conti: non c\'entra!'
+      alibi: 'Sulla scrivania ci sono note spese, calcolatrice e uno scontrino verificato. I conti quadrano, ma accanto c\'è un\'agenda fitta di appuntamenti.'
     },
     cristina: {
       name: 'Cristina',
@@ -743,7 +772,7 @@
       color: '#00b894',
       hair: '#dfe6e9',
       motive: 'Ha spostato il Panettone in Sala Caffè per pulire il tavolo e poi si è dimenticata di rimetterlo: il secchio era pieno!',
-      alibi: 'Il carrello è pieno di detergenti, secchio pieno di detersivo e panni stropicciati. Cristina stava pulendo: non c\'entra!'
+      alibi: 'Nel carrello ci sono detergenti, un secchio colmo e panni stropicciati. Il pavimento è ancora bagnato e c\'è odore di pulito.'
     }
   };
 
@@ -765,14 +794,48 @@
   const correctTotal = (pricePerKg * panettoneWeight).toFixed(2).replace('.', ',');
   const correctTotalNorm = (pricePerKg * panettoneWeight).toFixed(2);
 
-  // Sequenza stampante randomizzata
-  const seqBase = shuffle(['C', '1', '2', '3']);
+  // Sequenza stampante randomizzata: 3 simboli distinti tra 0-6 e A, B, E
+  const seqAlphabet = ['0','1','2','3','4','5','6','A','B','E'];
+  const seqBase = shuffle(seqAlphabet).slice(0, 3);
   const correctSequence = [...seqBase, 'OK'];
 
-  // Posizione post-it randomizzata
+  // Posizione post-it randomizzata (una sola scrivania)
   const POSTIT_POSITIONS = [[6, 2], [2, 2], [6, 4]];
   const postitPos = pick(POSTIT_POSITIONS);
   const crumbsPos = [2, 4];
+
+  // ============ INDIZI COERENTI COL COLPEVOLE ============
+  const CULPRIT_HINTS = {
+    andrea: {
+      receiptExtra: 'Sul retro dello scontrino c\'è una nota a matita: "Tieni il dolce al fresco fino alle 12:30 — A."',
+      printerExtra: 'ORDINE: Mettere al sicuro il dolce dal caldo fino alle 12:30! Firma: Andrea.',
+      radiatorExtra: 'Il termosifone è al massimo: se il panettone fosse rimasto qui, si sarebbe sciolto. Qualcuno l\'ha spostato per salvarlo!'
+    },
+    laura: {
+      receiptExtra: 'Sul retro dello scontrino c\'è un disegno di una tavola da progettazione e la scritta "per la famiglia".',
+      printerExtra: 'ORDINE: Preparare una confezione da portare a casa. Firma: L.',
+      radiatorExtra: 'Il termosifone è al massimo: il cioccolato si sarebbe sciolto. Ma il panettone non è qui...'
+    },
+    desy: {
+      receiptExtra: 'Sul retro dello scontrino c\'è una cifra cerchiata: "rivendita 80 €".',
+      printerExtra: 'ORDINE: Preparare il panettone per un collezionista. Firma: D.',
+      radiatorExtra: 'Il termosifone è al massimo: il cioccolato si sarebbe sciolto. Ma il panettone non è qui...'
+    },
+    cristina: {
+      receiptExtra: 'Sul retro dello scontrino c\'è una macchia di detersivo e la scritta "pulire tavolo".',
+      printerExtra: 'ORDINE: Spostare il dolce per pulire il tavolo. Firma: C.',
+      radiatorExtra: 'Il termosifone è al massimo: il cioccolato si sarebbe sciolto. Ma il panettone non è qui...'
+    }
+  };
+  const hints = CULPRIT_HINTS[culpritId];
+
+  // ============ RIASSUNTO MOTIVI (per il taccuino) ============
+  const MOTIVE_SUMMARY = {
+    andrea: 'Salvare il dolce dal termosifone (campana termica, firma "A." sullo scontrino).',
+    laura: 'Portare il dolce a casa alla famiglia (tavole chiuse, firma "L.", scritta "per la famiglia").',
+    desy: 'Rivendere il dolce a un collezionista (cifra "rivendita 80 €", firma "D.").',
+    cristina: 'Pulire il tavolo e dimenticarsene (macchia di detersivo, firma "C.", "pulire tavolo").'
+  };
 
   let selectedChar = null;
 
@@ -938,8 +1001,8 @@
       map: [
         [1,1,1,1,1,1,1,3,1,1],
         [1,6,6,0,0,0,0,0,9,1],
-        [1,0,0,0,2,2,0,0,0,1],
-        [1,0,0,0,2,2,0,0,0,1],
+        [1,0,0,0,15,2,0,0,0,1],
+        [1,14,0,0,2,2,0,0,0,1],
         [1,0,0,0,0,0,0,0,0,1],
         [1,2,0,0,0,0,0,2,0,1],
         [1,0,4,0,0,0,0,0,0,1],
@@ -965,35 +1028,15 @@
             if (!state.flags.checkedTable) {
               state.flags.checkedTable = true;
               addItem('Fiocco Rosso', `Il panettone era qui fino alle 11:30. Sul fiocco c'è scritto: "Panettone Artigianale da ${panettoneWeight} kg".`);
-              addItem('Scontrino Macchiato', `Lo scontrino della pasticceria è macchiato di caffè: si legge "Prezzo: ${pricePerKg},00 €/kg - Peso: ${panettoneWeight} kg - Totale: ???".`);
+              addItem('Scontrino Macchiato', `Lo scontrino della pasticceria è macchiato di caffè: si legge "Prezzo: ${pricePerKg},00 €/kg - Peso: ${panettoneWeight} kg - Totale: ???". ${hints.receiptExtra}`);
               sfx.item();
             }
-            openDialog('TAVOLO DEL BRINDISI', [
-              'Il vassoio dorato è vuoto! Resta solo il fiocco rosso.',
+            openDialog('SCRIVANIA DEL BRINDISI', [
+              'Sul vassoio grigio c\'è un fiocco rosso, ma il panettone è sparito.',
               `Sul fiocco: "Panettone Artigianale da ${panettoneWeight} kg".`,
-              `Accanto c'è lo scontrino, ma una macchia di caffè copre il totale: "Prezzo: ${pricePerKg},00 €/kg - Peso: ${panettoneWeight} kg - Totale: ???".`
+              `Accanto c'è lo scontrino, ma una macchia di caffè copre il totale: "Prezzo: ${pricePerKg},00 €/kg - Peso: ${panettoneWeight} kg - Totale: ???".`,
+              hints.receiptExtra
             ]);
-          }
-        },
-        {
-          x: 5, y: 2,
-          id: 'emptyTable2',
-          sparkle: () => !state.flags.checkedTable,
-          onInteract: () => {
-            rooms[1].interactables[0].onInteract();
-          }
-        },
-        {
-          x: 1, y: 1,
-          id: 'radiator',
-          sparkle: () => !state.flags.checkedRadiator,
-          onInteract: () => {
-            if (!state.flags.checkedRadiator) {
-              state.flags.checkedRadiator = true;
-              addItem('Termosifone Bollente', 'Il riscaldamento della cucina è al massimo: qui dentro il cioccolato del panettone si sarebbe sciolto!');
-              sfx.item();
-            }
-            openDialog('TERMOSIFONE', ['Scottaaaa! La valvola è bloccata al massimo. Chiunque lasciasse un dolce qui lo farebbe squagliare!']);
           }
         },
         {
@@ -1006,7 +1049,23 @@
               addItem('Volantino Pasticceria', `Volantino attaccato al frigo: "Panettone Artigianale — ${pricePerKg},00 €/kg". Conferma il prezzo dello scontrino.`);
               sfx.item();
             }
-            openDialog('FRIGO', [`Un volantino della pasticceria dice: "Panettone Artigianale — ${pricePerKg},00 €/kg". Conferma il prezzo sullo scontrino.`]);
+            openDialog('FRIGO', [`Un volantino attaccato allo sportello del frigo dice: "Panettone Artigianale — ${pricePerKg},00 €/kg". Conferma il prezzo sullo scontrino.`]);
+          }
+        },
+        {
+          x: 1, y: 1,
+          id: 'radiator',
+          sparkle: () => !state.flags.checkedRadiator,
+          onInteract: () => {
+            if (!state.flags.checkedRadiator) {
+              state.flags.checkedRadiator = true;
+              addItem('Termosifone Bollente', `Il riscaldamento della cucina è al massimo: qui dentro il cioccolato del panettone si sarebbe sciolto! ${hints.radiatorExtra}`);
+              sfx.item();
+            }
+            openDialog('TERMOSIFONE', [
+              'Scottaaaa! La valvola è bloccata al massimo.',
+              hints.radiatorExtra
+            ]);
           }
         },
         {
@@ -1037,7 +1096,7 @@
       wallColor: '#374151',
       map: [
         [1,1,1,1,1,1,1,3,1,1],
-        [1,8,8,0,0,0,7,7,0,1],
+        [1,8,8,0,0,0,7,0,0,1],
         [1,0,0,0,0,0,0,0,0,1],
         [1,8,0,0,0,0,0,0,8,1],
         [1,0,0,0,0,0,0,0,0,1],
@@ -1082,7 +1141,7 @@
               addItem('Manuale Stampante', `Manuale trovato sullo scaffale: "Per sbloccare il rullo: premere ${seqBase.join('-')}, poi OK".`);
               sfx.item();
             }
-            openDialog('MANUALE STAMPANTE', [`Il manuale dice: "Sequenza di sblocco rullo: ${correctSequence.join(' → ')}".`]);
+            openDialog('MANUALE STAMPANTE', [`Il manuale dice: "Sequenza di sblocco rullo: ${correctSequence.slice(0, -1).join(' → ')} → OK".`]);
           }
         },
         {
@@ -1091,7 +1150,7 @@
           sparkle: () => !state.flags.fixedPrinter,
           onInteract: () => {
             if (state.flags.fixedPrinter) {
-              openDialog('STAMPANTE MULTIFUNZIONE', [`Ora funziona! Il foglio recuperato dice: "ORDINE: Mettere al sicuro il dolce dal caldo fino alle 12:30!".`]);
+              openDialog('STAMPANTE MULTIFUNZIONE', [`Ora funziona! Il foglio recuperato dice: "${hints.printerExtra}"`]);
               return;
             }
             if (!state.flags.foundToner) {
@@ -1107,13 +1166,13 @@
               ]);
               return;
             }
-            openSequenceDialog('STAMPANTE MULTIFUNZIONE', `Esegui la sequenza di sblocco: ${correctSequence.join(' → ')}`, correctSequence, () => {
+            openSequenceDialog('STAMPANTE MULTIFUNZIONE', 'Inserisci la sequenza di sblocco sul tastierino (3 simboli + OK).', correctSequence, () => {
               state.flags.fixedPrinter = true;
-              addItem('Foglio Stampato', 'Biglietto mezzo bruciacchiato: "Mettere al sicuro il dolce dal caldo fino al discorso del presidente!".');
+              addItem('Foglio Stampato', `Biglietto mezzo bruciacchiato: "${hints.printerExtra}"`);
               sfx.item();
               openDialog('STAMPANTE MULTIFUNZIONE', [
                 'Sequenza eseguita! Il rullo si libera e la stampante riparte.',
-                'Esce un foglio: "ORDINE: Mettere al sicuro il dolce dal caldo fino alle 12:30!".',
+                `Esce un foglio: "${hints.printerExtra}"`,
                 'Parla ora con Cristina per farti dare il Pass VIP!'
               ]);
             });
@@ -1149,10 +1208,10 @@
         [1,1,1,1,1,1,1,1,1,1],
         [1,5,0,0,10,0,0,0,5,1],
         [1,0,0,2,2,2,2,0,0,1],
-        [1,0,0,2,2,2,2,0,0,1],
         [1,0,0,0,0,0,0,0,0,1],
         [1,0,0,0,0,0,0,0,0,1],
-        [1,0,0,0,4,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,1],
+        [1,13,0,0,4,0,16,0,13,1],
         [1,1,1,1,1,1,1,1,1,1]
       ],
       npcs: [
@@ -1190,46 +1249,55 @@
           id: 'panettone_box',
           sparkle: () => true,
           onInteract: () => {
-            openDialog('SCATOLA MISTERIOSA', ['C\'è una campana termica argento sul tavolo... Parla con Andrea per svelare il mistero!']);
+            openDialog('TAVOLO DELLA RIUNIONE', ['Sul tavolo c\'è una campana termica argento che copre qualcosa... Parla con Andrea per svelare il mistero!']);
           }
         },
         {
-          x: 2, y: 1,
+          x: 1, y: 6,
           id: 'laura_desk',
           sparkle: () => !state.flags.confutedLaura,
           onInteract: () => {
             if (!state.flags.confutedLaura) {
               state.flags.confutedLaura = true;
-              addItem('Alibi di Laura', SUSPECTS.laura.alibi);
+              addItem('Indizi su Laura', SUSPECTS.laura.alibi);
               sfx.item();
             }
-            openDialog('POSTAZIONE DI LAURA', [SUSPECTS.laura.alibi]);
+            openDialog('POSTAZIONE DI LAURA', [
+              'Sulla scrivania di Laura: ' + SUSPECTS.laura.alibi,
+              'Potrebbe essere un alibi, oppure una copertura.'
+            ]);
           }
         },
         {
-          x: 7, y: 1,
+          x: 8, y: 6,
           id: 'desy_desk',
           sparkle: () => !state.flags.confutedDesy,
           onInteract: () => {
             if (!state.flags.confutedDesy) {
               state.flags.confutedDesy = true;
-              addItem('Alibi di Desy', SUSPECTS.desy.alibi);
+              addItem('Indizi su Desy', SUSPECTS.desy.alibi);
               sfx.item();
             }
-            openDialog('POSTAZIONE DI DESY', [SUSPECTS.desy.alibi]);
+            openDialog('POSTAZIONE DI DESY', [
+              'Sulla scrivania di Desy: ' + SUSPECTS.desy.alibi,
+              'I conti quadrano... ma l\'agenda è piena di appuntamenti.'
+            ]);
           }
         },
         {
-          x: 5, y: 6,
+          x: 6, y: 6,
           id: 'cristina_cart',
           sparkle: () => !state.flags.confutedCristina,
           onInteract: () => {
             if (!state.flags.confutedCristina) {
               state.flags.confutedCristina = true;
-              addItem('Alibi di Cristina', SUSPECTS.cristina.alibi);
+              addItem('Indizi su Cristina', SUSPECTS.cristina.alibi);
               sfx.item();
             }
-            openDialog('CARRELLO PULIZIE', [SUSPECTS.cristina.alibi]);
+            openDialog('CARRELLO PULIZIE', [
+              'Nel carrello di Cristina: ' + SUSPECTS.cristina.alibi,
+              'Il pavimento è ancora bagnato...'
+            ]);
           }
         },
         {
@@ -1321,16 +1389,16 @@
         sfx.error();
         openDialog(npc.name, [
           'Alt! Non toccare nulla! Il panettone è sparito e sto controllando le note spese.',
-          'Prima guarda bene il tavolo del brindisi qui accanto per vedere cosa è rimasto!'
+          'Prima guarda bene la scrivania del brindisi qui accanto per vedere cosa è rimasto!'
         ]);
       } else if (!state.flags.foundFlyer) {
         sfx.error();
         openDialog(npc.name, [
           'Lo scontrino è macchiato, vero? Non riesci a leggere il totale.',
-          'Però se conosci il prezzo al kg del panettone e il peso... puoi calcolarlo! Cerca un volantino in giro.'
+          'Però se conosci il prezzo al kg del panettone e il peso... puoi calcolarlo! Cerca un volantino in giro, magari sul frigo.'
         ]);
       } else {
-        openCalcDialog(npc.name, `Lo scontrino è macchiato. Ma tu hai prezzo al kg e peso. Calcola il totale (${pricePerKg} €/kg × ${panettoneWeight} kg) e inseriscilo nel tastierino!`, correctTotalNorm, () => {
+        openCalcDialog(npc.name, 'Inserisci il totale dello scontrino nel tastierino.', correctTotalNorm, () => {
           state.flags.solvedReceipt = true;
           state.flags.door2Open = true;
           rooms[1].map[0][7] = 4;
@@ -1399,10 +1467,10 @@
             const alibiFlag = 'confuted' + opt.id.charAt(0).toUpperCase() + opt.id.slice(1);
             if (state.flags[alibiFlag]) {
               sfx.error();
-              openDialog(npc.name, [`No! Hai trovato il suo alibi: ${SUSPECTS[opt.id].name} non c'entra. Rileggi i tuoi appunti!`]);
+              openDialog(npc.name, [`Hai raccolto indizi su ${SUSPECTS[opt.id].name}: rileggili nel taccuino e chiediti se lo scagionano davvero.`]);
             } else {
               sfx.error();
-              openDialog(npc.name, [`Non hai prove contro ${SUSPECTS[opt.id].name}. Esplora la Sala Riunioni e trova il suo alibi!`]);
+              openDialog(npc.name, [`Non hai ancora controllato la postazione di ${SUSPECTS[opt.id].name} in questa sala.`]);
             }
           }
         }
@@ -1421,11 +1489,23 @@
     const alibiCount = [state.flags.confutedLaura, state.flags.confutedDesy, state.flags.confutedCristina].filter(Boolean).length;
     const playerName = state.playerChar === 'F' ? 'Martina' : 'Marco';
     const culpritName = culprit.name;
-    document.getElementById('winSummary').innerHTML =
-      `Tempo finale: <strong style="color:#0be881;">${mins}:${secs}</strong><br>` +
-      `Alibi trovati: <strong style="color:#ffd32a;">${alibiCount}/3</strong><br><br>` +
-      `<strong>${culpritName}</strong> ${culprit.motive}<br><br>` +
-      `Brava/o ${playerName}! Buon Pranzo di Natale a tutto l'ufficio! 🥂`;
+
+    let summary = `<strong style="color:#ffd32a;">RIASSUNTO DEL CASO</strong><br><br>`;
+    summary += `⏱ Tempo finale: <strong style="color:#0be881;">${mins}:${secs}</strong><br>`;
+    summary += `📋 Indizi su sospetti raccolti: <strong style="color:#ffd32a;">${alibiCount}/3</strong><br><br>`;
+    summary += `<strong>${culpritName}</strong> ${culprit.motive}<br><br>`;
+    summary += `<span style="color:#ffd32a;">Elementi che lo incastrano:</span><br>`;
+    summary += `• Scontrino: ${hints.receiptExtra}<br>`;
+    summary += `• Termosifone: ${hints.radiatorExtra}<br>`;
+    summary += `• Foglio stampato: ${hints.printerExtra}<br><br>`;
+    summary += `<span style="color:#ffd32a;">Motivi possibili (dal taccuino):</span><br>`;
+    summary += `• Andrea: ${MOTIVE_SUMMARY.andrea}<br>`;
+    summary += `• Laura: ${MOTIVE_SUMMARY.laura}<br>`;
+    summary += `• Desy: ${MOTIVE_SUMMARY.desy}<br>`;
+    summary += `• Cristina: ${MOTIVE_SUMMARY.cristina}<br><br>`;
+    summary += `Brava/o ${playerName}! Buon Pranzo di Natale a tutto l'ufficio! 🥂`;
+
+    document.getElementById('winSummary').innerHTML = summary;
     document.getElementById('winScreen').classList.remove('hidden');
   }
 
@@ -1484,6 +1564,20 @@
     dialogChoices.innerHTML = '';
 
     let currentPin = '';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'pin-pad-wrap';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'pin-close';
+    closeBtn.textContent = 'X';
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeDialog(false);
+    });
+    wrap.appendChild(closeBtn);
+
     const pad = document.createElement('div');
     pad.className = 'pin-pad';
 
@@ -1497,12 +1591,15 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pin-key';
+      if (k === 'C') btn.style.background = '#ffd32a';
       btn.textContent = k;
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (k === 'C') {
-          currentPin = '';
-          sfx.blip();
+          if (currentPin.length > 0) {
+            currentPin = currentPin.slice(0, -1);
+            sfx.blip();
+          }
         } else if (k === 'OK') {
           if (currentPin === correctPin) {
             closeDialog(false);
@@ -1523,7 +1620,8 @@
       pad.appendChild(btn);
     });
 
-    dialogChoices.appendChild(pad);
+    wrap.appendChild(pad);
+    dialogChoices.appendChild(wrap);
     dialogBox.classList.remove('hidden');
   }
 
@@ -1537,28 +1635,46 @@
     dialogNextHint.classList.add('hidden');
     dialogChoices.innerHTML = '';
 
+    const correctChars = correctSequence.slice(0, -1);
     let currentSeq = [];
+
+    const wrap = document.createElement('div');
+    wrap.className = 'pin-pad-wrap';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'pin-close';
+    closeBtn.textContent = 'X';
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeDialog(false);
+    });
+    wrap.appendChild(closeBtn);
+
     const pad = document.createElement('div');
     pad.className = 'pin-pad';
 
     const disp = document.createElement('div');
     disp.className = 'pin-display';
-    disp.textContent = '----';
+    disp.textContent = '---';
     pad.appendChild(disp);
 
-    const keys = ['C','1','2','3','4','5','OK'];
+    const keys = ['0','1','2','3','4','5','6','A','B','E','C','OK'];
     keys.forEach(k => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pin-key';
+      if (k === 'C') btn.style.background = '#ffd32a';
       btn.textContent = k;
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (k === 'C') {
-          currentSeq = [];
-          sfx.blip();
+          if (currentSeq.length > 0) {
+            currentSeq.pop();
+            sfx.blip();
+          }
         } else if (k === 'OK') {
-          if (currentSeq.join('') === correctSequence.join('')) {
+          if (currentSeq.join('') === correctChars.join('')) {
             closeDialog(false);
             onSuccess();
             return;
@@ -1568,16 +1684,17 @@
             disp.textContent = 'ERR!';
             return;
           }
-        } else if (currentSeq.length < correctSequence.length) {
+        } else if (currentSeq.length < correctChars.length) {
           currentSeq.push(k);
           sfx.blip();
         }
-        disp.textContent = currentSeq.join('').padEnd(correctSequence.length, '-');
+        disp.textContent = currentSeq.join('').padEnd(correctChars.length, '-');
       });
       pad.appendChild(btn);
     });
 
-    dialogChoices.appendChild(pad);
+    wrap.appendChild(pad);
+    dialogChoices.appendChild(wrap);
     dialogBox.classList.remove('hidden');
   }
 
@@ -1592,6 +1709,20 @@
     dialogChoices.innerHTML = '';
 
     let currentValue = '';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'pin-pad-wrap';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'pin-close';
+    closeBtn.textContent = 'X';
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeDialog(false);
+    });
+    wrap.appendChild(closeBtn);
+
     const pad = document.createElement('div');
     pad.className = 'pin-pad';
 
@@ -1605,12 +1736,15 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pin-key';
+      if (k === 'C') btn.style.background = '#ffd32a';
       btn.textContent = k;
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (k === 'C') {
-          currentValue = '';
-          sfx.blip();
+          if (currentValue.length > 0) {
+            currentValue = currentValue.slice(0, -1);
+            sfx.blip();
+          }
         } else if (k === 'OK') {
           const normalized = currentValue.replace(',', '.');
           if (normalized === correctValue.replace(',', '.')) {
@@ -1632,7 +1766,8 @@
       pad.appendChild(btn);
     });
 
-    dialogChoices.appendChild(pad);
+    wrap.appendChild(pad);
+    dialogChoices.appendChild(wrap);
     dialogBox.classList.remove('hidden');
   }
 
@@ -1665,7 +1800,7 @@
     if (rx < 0 || rx >= COLS || ry < 0 || ry >= ROWS) return true;
     const room = rooms[state.roomIndex];
     const t = room.map[ry][rx];
-    if ([1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(t)) return true;
+    if ([1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].includes(t)) return true;
     if (room.npcs.some(n => n.x === rx && n.y === ry)) return true;
     return false;
   }
@@ -1768,8 +1903,14 @@
       sfx.blip();
       return;
     }
-    if (state.dialogActive && !state.dialogChoices) {
-      advanceDialog();
+    if (state.dialogActive) {
+      if (Array.isArray(state.dialogChoices) && ['pin','sequence','calc'].includes(state.dialogChoices[0])) {
+        closeDialog(false);
+        return;
+      }
+      if (!state.dialogChoices) {
+        advanceDialog();
+      }
     }
   }
 
@@ -1802,10 +1943,8 @@
     // Capelli: gestione per direzione
     if (isPlayer) {
       if (state.playerChar === 'F') {
-        // Martina: capelli lunghi castani
         ctx.fillStyle = '#6b4423';
         if (dir === 'up') {
-          // Vista da dietro: tutta la parte superiore e posteriore coperta
           ctx.fillRect(x + 9, y + 2, 14, 12);
         } else {
           ctx.fillRect(x + 9, y + 2, 14, 4);
@@ -1813,7 +1952,6 @@
           ctx.fillRect(x + 21, y + 4, 3, 8);
         }
       } else {
-        // Marco: capelli corti scuri
         ctx.fillStyle = '#334155';
         if (dir === 'up') {
           ctx.fillRect(x + 9, y + 2, 14, 8);
@@ -1824,10 +1962,8 @@
       ctx.fillStyle = '#ffd32a';
       ctx.fillRect(x + 10, y + 15, 5, 3);
     } else {
-      // NPC
       ctx.fillStyle = hairColor;
       if (dir === 'up') {
-        // Vista da dietro: tutta la parte superiore/posteriore coperta
         ctx.fillRect(x + 9, y + 2, 14, 10);
       } else {
         ctx.fillRect(x + 8, y + 2, 16, 4);
@@ -1925,10 +2061,19 @@
       ctx.fillStyle = '#16a34a';
       ctx.fillRect(x + 8, y + 8, 16, 10);
     } else if (t === 10) {
+      ctx.fillStyle = '#8d6e63';
+      ctx.fillRect(x + 2, y + 6, 28, 20);
+      ctx.fillStyle = '#a1887f';
+      ctx.fillRect(x + 2, y + 6, 28, 14);
+      ctx.fillStyle = '#4e342e';
+      ctx.fillRect(x + 4, y + 26, 4, 4);
+      ctx.fillRect(x + 24, y + 26, 4, 4);
       ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(x + 6, y + 8, 20, 18);
+      ctx.fillRect(x + 10, y + 8, 12, 8);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(x + 12, y + 4, 8, 4);
       ctx.fillStyle = '#ffd32a';
-      ctx.fillRect(x + 14, y + 4, 4, 4);
+      ctx.fillRect(x + 15, y + 2, 2, 2);
     } else if (t === 11) {
       ctx.fillStyle = '#78350f';
       ctx.fillRect(x + 4, y + 4, 24, 20);
@@ -1970,6 +2115,49 @@
       ctx.fillRect(x + 8, y + 18, 2, 2);
       ctx.fillRect(x + 12, y + 20, 2, 2);
       ctx.fillRect(x + 15, y + 17, 2, 2);
+    } else if (t === 14) {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(x + 4, y + 2, 24, 28);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(x + 6, y + 4, 20, 24);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(x + 6, y + 15, 20, 2);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(x + 21, y + 8, 2, 5);
+      ctx.fillRect(x + 21, y + 19, 2, 5);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(x + 9, y + 8, 8, 5);
+    } else if (t === 15) {
+      ctx.fillStyle = '#8d6e63';
+      ctx.fillRect(x + 2, y + 4, 28, 22);
+      ctx.fillStyle = '#a1887f';
+      ctx.fillRect(x + 2, y + 4, 28, 16);
+      ctx.fillStyle = '#4e342e';
+      ctx.fillRect(x + 4, y + 26, 4, 4);
+      ctx.fillRect(x + 24, y + 26, 4, 4);
+      ctx.fillStyle = '#9ca3af';
+      ctx.fillRect(x + 8, y + 10, 16, 10);
+      ctx.fillStyle = '#d1d5db';
+      ctx.fillRect(x + 10, y + 11, 12, 4);
+      ctx.fillStyle = '#6b7280';
+      ctx.fillRect(x + 8, y + 18, 16, 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(x + 14, y + 12, 4, 4);
+    } else if (t === 16) {
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(x + 5, y + 8, 22, 18);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(x + 5, y + 8, 22, 3);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(x + 8, y + 13, 6, 6);
+      ctx.fillRect(x + 18, y + 13, 6, 6);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(x + 9, y + 14, 4, 2);
+      ctx.fillStyle = '#0be881';
+      ctx.fillRect(x + 19, y + 14, 4, 2);
+      ctx.fillStyle = '#1e272e';
+      ctx.fillRect(x + 6, y + 26, 4, 4);
+      ctx.fillRect(x + 22, y + 26, 4, 4);
     }
   }
 
