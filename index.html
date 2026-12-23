@@ -105,6 +105,49 @@
     max-width: 45%;
   }
 
+  #hudTimer {
+    padding: 2px 5px;
+    border-radius: 3px;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  #hudTimer.timer-flash {
+    background: #c23616;
+    color: #ffffff;
+    animation: timerFlash 0.6s ease-out;
+  }
+
+  @keyframes timerFlash {
+    0% { background: #ff3b30; transform: scale(1.15); }
+    50% { background: #c23616; transform: scale(1.05); }
+    100% { background: transparent; transform: scale(1); }
+  }
+
+  .penalty-toast {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #c23616;
+    color: #ffffff;
+    border: 2px solid #ffd32a;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: clamp(10px, 2.8vw, 12px);
+    border-radius: 4px;
+    z-index: 30;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.4s, transform 0.4s;
+  }
+
+  .penalty-toast.hidden {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px);
+    pointer-events: none;
+  }
+
   .hud-controls {
     display: flex;
     gap: 4px;
@@ -584,6 +627,7 @@
       </div>
 
       <div class="canvas-wrapper">
+        <div class="penalty-toast hidden" id="penaltyToast">+10s ⚠</div>
         <canvas id="gameCanvas" width="320" height="256"></canvas>
 
         <div class="dialog-box hidden" id="dialogBox">
@@ -599,7 +643,8 @@
             <div class="game-title">OPERAZIONE PANETTONE SCOMPARSO</div>
             <p class="intro-text">
               Mancano 30 minuti al brindisi di Natale alla <strong>Cooperativa Sociale E.T.</strong>, ma il <strong>Panettone Artigianale Gigante</strong> è sparito dalla cucina!<br><br>
-              Scegli chi vuoi essere e risolvi il caso prima di tutti!
+              Scegli chi vuoi essere e risolvi il caso prima di tutti!<br><br>
+              <strong>Attenzione:</strong> ogni errore nei codici aggiunge 10 secondi al tempo finale!
             </p>
             <div class="char-choice-wrap">
               <div class="char-choice" id="charM" data-char="M">
@@ -632,6 +677,7 @@
               • <strong>Muoviti:</strong> Usa la croce direzionale, le frecce o tocca un punto della stanza.<br>
               • <strong>Interagisci:</strong> Avvicinati a un collega o a un oggetto luminoso: quando appare il <strong>!</strong> premi <strong>A</strong> (o Spazio).<br>
               • <strong>Incrocia gli indizi:</strong> Alcuni enigmi richiedono di combinare due informazioni (es. un calcolo, una sequenza). Controlla il taccuino con INDIZI!<br>
+              • <strong>Errori:</strong> Ogni codice sbagliato aggiunge <strong>+10 secondi</strong> al tempo finale.<br>
               • <strong>Sblocca le sale:</strong> Risolvi l'enigma di ogni stanza per aprire la porta successiva fino alla Sala Riunioni!
             </p>
           </div>
@@ -780,13 +826,11 @@
   const culpritId = pick(CULPRIT_IDS);
   const culprit = SUSPECTS[culpritId];
 
-  // Anno di fondazione fisso, numero uffici randomizzato
   const foundationYear = 1987;
   const OFFICE_COUNTS = [3, 4, 5];
   const officeCount = pick(OFFICE_COUNTS);
   const correctPin = String(foundationYear + officeCount);
 
-  // Calcolo randomizzato: prezzo/kg × peso
   const PRICES_PER_KG = [28, 30, 33, 36];
   const WEIGHTS = [1.0, 1.2, 1.5, 1.8];
   const pricePerKg = pick(PRICES_PER_KG);
@@ -794,17 +838,14 @@
   const correctTotal = (pricePerKg * panettoneWeight).toFixed(2).replace('.', ',');
   const correctTotalNorm = (pricePerKg * panettoneWeight).toFixed(2);
 
-  // Sequenza stampante randomizzata: 3 simboli distinti tra 0-6 e A, B, E
   const seqAlphabet = ['0','1','2','3','4','5','6','A','B','E'];
   const seqBase = shuffle(seqAlphabet).slice(0, 3);
   const correctSequence = [...seqBase, 'OK'];
 
-  // Posizione post-it randomizzata (una sola scrivania)
   const POSTIT_POSITIONS = [[6, 2], [2, 2], [6, 4]];
   const postitPos = pick(POSTIT_POSITIONS);
   const crumbsPos = [2, 4];
 
-  // ============ INDIZI COERENTI COL COLPEVOLE ============
   const CULPRIT_HINTS = {
     andrea: {
       receiptExtra: 'Sul retro dello scontrino c\'è una nota a matita: "Tieni il dolce al fresco fino alle 12:30 — A."',
@@ -829,7 +870,6 @@
   };
   const hints = CULPRIT_HINTS[culpritId];
 
-  // ============ RIASSUNTO MOTIVI (per il taccuino) ============
   const MOTIVE_SUMMARY = {
     andrea: 'Salvare il dolce dal termosifone (campana termica, firma "A." sullo scontrino).',
     laura: 'Portare il dolce a casa alla famiglia (tavole chiuse, firma "L.", scritta "per la famiglia").',
@@ -844,6 +884,7 @@
     finished: false,
     startTime: 0,
     elapsedSec: 0,
+    penaltySec: 0,
     roomIndex: 0,
     player: { x: 2, y: 6, dir: 'up' },
     playerChar: 'M',
@@ -875,6 +916,28 @@
     lastNearKey: null,
     animTick: 0
   };
+
+  // ============ FEEDBACK PENALITÀ ============
+  let toastTimeout = null;
+  function showPenaltyFeedback() {
+    const timerEl = document.getElementById('hudTimer');
+    timerEl.classList.remove('timer-flash');
+    void timerEl.offsetWidth;
+    timerEl.classList.add('timer-flash');
+    setTimeout(() => timerEl.classList.remove('timer-flash'), 650);
+
+    const toast = document.getElementById('penaltyToast');
+    toast.classList.remove('hidden');
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      toast.classList.add('hidden');
+    }, 900);
+  }
+
+  function applyPenalty() {
+    state.penaltySec += 10;
+    showPenaltyFeedback();
+  }
 
   const rooms = [
     {
@@ -1484,14 +1547,18 @@
   function finishGame() {
     state.finished = true;
     sfx.win();
-    const mins = String(Math.floor(state.elapsedSec / 60)).padStart(2, '0');
-    const secs = String(state.elapsedSec % 60).padStart(2, '0');
+    const totalSec = state.elapsedSec + state.penaltySec;
+    const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const secs = String(totalSec % 60).padStart(2, '0');
     const alibiCount = [state.flags.confutedLaura, state.flags.confutedDesy, state.flags.confutedCristina].filter(Boolean).length;
     const playerName = state.playerChar === 'F' ? 'Martina' : 'Marco';
     const culpritName = culprit.name;
 
     let summary = `<strong style="color:#ffd32a;">RIASSUNTO DEL CASO</strong><br><br>`;
     summary += `⏱ Tempo finale: <strong style="color:#0be881;">${mins}:${secs}</strong><br>`;
+    if (state.penaltySec > 0) {
+      summary += `⚠ Penalità errori: <strong style="color:#ff6b6b;">+${state.penaltySec}s</strong><br>`;
+    }
     summary += `📋 Indizi su sospetti raccolti: <strong style="color:#ffd32a;">${alibiCount}/3</strong><br><br>`;
     summary += `<strong>${culpritName}</strong> ${culprit.motive}<br><br>`;
     summary += `<span style="color:#ffd32a;">Elementi che lo incastrano:</span><br>`;
@@ -1607,8 +1674,9 @@
             return;
           } else {
             sfx.error();
+            applyPenalty();
             currentPin = '';
-            disp.textContent = 'ERR!';
+            disp.textContent = 'ERR! +10s';
             return;
           }
         } else if (currentPin.length < 4) {
@@ -1680,8 +1748,9 @@
             return;
           } else {
             sfx.error();
+            applyPenalty();
             currentSeq = [];
-            disp.textContent = 'ERR!';
+            disp.textContent = 'ERR! +10s';
             return;
           }
         } else if (currentSeq.length < correctChars.length) {
@@ -1753,8 +1822,9 @@
             return;
           } else {
             sfx.error();
+            applyPenalty();
             currentValue = '';
-            disp.textContent = 'ERR!';
+            disp.textContent = 'ERR! +10s';
             return;
           }
         } else if (currentValue.length < 6) {
@@ -1936,11 +2006,9 @@
       ctx.fillRect(x + 14, y + 14, 4, 4);
     }
 
-    // Testa
     ctx.fillStyle = '#ffcccc';
     ctx.fillRect(x + 9, y + 4, 14, 10);
 
-    // Capelli: gestione per direzione
     if (isPlayer) {
       if (state.playerChar === 'F') {
         ctx.fillStyle = '#6b4423';
@@ -1972,7 +2040,6 @@
       }
     }
 
-    // Occhi (solo se non è girato di spalle)
     ctx.fillStyle = '#1e272e';
     if (dir === 'down') {
       ctx.fillRect(x + 11, y + 9, 2, 2);
@@ -2225,8 +2292,9 @@
   setInterval(() => {
     if (!state.started || state.finished) return;
     state.elapsedSec++;
-    const mins = String(Math.floor(state.elapsedSec / 60)).padStart(2, '0');
-    const secs = String(state.elapsedSec % 60).padStart(2, '0');
+    const totalSec = state.elapsedSec + state.penaltySec;
+    const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const secs = String(totalSec % 60).padStart(2, '0');
     document.getElementById('hudTimer').textContent = `${mins}:${secs}`;
 
     if (state.dialogActive) return;
@@ -2309,7 +2377,7 @@
     openDialog('SARA (AL TELEFONO)', [
       `Ciao ${playerName}! Benvenuto/a in Cooperativa! Il Panettone di Natale è sparito dalla Sala Caffè!`,
       'Indaga tu che sei il Nuovo Arrivato: avvicinati agli oggetti con il "!" e premi A.',
-      'Attenzione: alcuni enigmi richiedono di incrociare più indizi. Controlla il taccuino con INDIZI!'
+      'Attenzione: ogni errore nei codici aggiunge +10 secondi al tempo finale!'
     ]);
   });
 
